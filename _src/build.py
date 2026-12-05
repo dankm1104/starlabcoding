@@ -333,6 +333,11 @@ write(f"{OUT}/sample.html", homepage.sample_page(head_of("샘플클래스 신청
       "스타랩코딩학원 광진점 샘플클래스 신청. 유치부·초등·중학생 로봇·코딩 수업(초등·중등 90분, 유치부 60분). 참가비 30,000원.",
       "sample.html", ld(sample_ld)), FORM_ENDPOINT))
 
+# 초등 로봇 부트캠프 신청 (2026-12-06 원장): 샘플클래스와 같은 Apps Script로 kind='bootcamp'를 보낸다
+write(f"{OUT}/bootcamp.html", homepage.bootcamp_page(head_of("초등 로봇 부트캠프 신청 | 광진구 스타랩코딩학원",
+      "스타랩코딩학원 광진점 초등 로봇 부트캠프 신청. 초등 4·5학년, 1월 5일(화)부터 겨울방학 화·수 오전 10시~12시 8회, 한 반 최대 4명, 레고 스파이크 프라임.",
+      "bootcamp.html", ""), FORM_ENDPOINT))
+
 # 학원 등록카드 (2026-10-16): 학원 태블릿에서 학부모가 작성·서명 → 앱스크립트 '광진점 등록카드'(register_apps_script.gs)
 # → 원장 드라이브 '스타랩 등록서류' 서명 PDF + 원장 전용 시트 + 원장 메일. 메뉴·사이트맵·통계에 넣지 않는다(noindex)
 REG_ENDPOINT = "https://script.google.com/macros/s/AKfycbxdMHel_wWxqdaETRVZYy4LJYrUm2f0g0LrxdnKkQMIT4QigdJTDvz_BfHx1CddBbU5/exec"
@@ -349,7 +354,7 @@ bots = ["Googlebot", "Google-Extended", "Yeti", "GPTBot", "OAI-SearchBot", "Chat
 robots = "".join(f"User-agent: {b}\nAllow: /\n\n" for b in bots) + "User-agent: *\nAllow: /\n"
 if DOMAIN:
     robots += f"\nSitemap: {DOMAIN}/sitemap.xml\n"
-    urls = [("", date.today().isoformat()), ("sample.html", date.today().isoformat()), ("posts/", posts[0]["date"])] + [(f"posts/{p['slug']}.html", p["date"]) for p in posts]
+    urls = [("", date.today().isoformat()), ("sample.html", date.today().isoformat()), ("bootcamp.html", date.today().isoformat()), ("posts/", posts[0]["date"])] + [(f"posts/{p['slug']}.html", p["date"]) for p in posts]
     write(f"{OUT}/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + "".join(f"  <url><loc>{DOMAIN}/{u}</loc><lastmod>{m}</lastmod></url>\n" for u, m in urls) + "</urlset>\n")
 write(f"{OUT}/robots.txt", robots)

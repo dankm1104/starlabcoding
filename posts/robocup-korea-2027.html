@@ -858,6 +858,39 @@ input,select,textarea,button{font:inherit;color:inherit}
         });
     });
   }
+  /* 부트캠프 신청서 (2026-12-06): 같은 Apps Script로 kind=bootcamp를 보낸다 */
+  var bform = document.getElementById('bootForm');
+  if (bform) {
+    bform.elements['phone'].addEventListener('input', function(){
+      var d = this.value.replace(/\D/g, '').slice(0, 11);
+      this.value = d.length > 7 ? d.replace(/(\d{3})(\d{3,4})(\d{4})/, '$1-$2-$3') : d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d;
+    });
+    bform.addEventListener('submit', function(e){
+      e.preventDefault();
+      var f = bform.elements, err = document.getElementById('bferr'), btn = document.getElementById('bsubmit'), miss = [];
+      var how = Array.prototype.map.call(bform.querySelectorAll('input[name=how]:checked'), function(i){ return i.value; }).join(', ');
+      var d = { kind: 'bootcamp', name: f['name'].value.trim(), school: f['school'].value.trim(), grade: f['grade'].value, phone: f['phone'].value.trim(),
+                exp: f['exp'].value.trim(), how: how, memo: f['memo'].value.trim(), ref: window.SL_REF || '', website: f['website'].value,
+                agree: f['agree'].checked, page: location.pathname, src: window.SL_SRC || {} };
+      if (!d.name) miss.push('학생 이름'); if (!d.school) miss.push('학교'); if (!d.grade) miss.push('학년');
+      if (!/^01\d-?\d{3,4}-?\d{4}$/.test(d.phone)) miss.push('학부모 연락처');
+      if (!d.how) miss.push('알게 된 경로'); if (!d.agree) miss.push('개인정보 동의');
+      if (miss.length) { err.textContent = '아래 항목을 확인해 주세요: ' + miss.join(', '); return; }
+      err.textContent = ''; btn.disabled = true; btn.textContent = '보내는 중…';
+      fetch(window.FORM_ENDPOINT, { method: 'POST', body: JSON.stringify(d) })
+        .then(function(r){ return r.json(); })
+        .then(function(res){
+          if (!res || !res.ok) throw new Error('fail');
+          bform.hidden = true; document.getElementById('bootDone').hidden = false;
+          if (window.gtag) gtag('event', 'generate_lead', { form_name: 'bootcamp' }); if (window.naverLead) naverLead();
+          bform.reset();
+        })
+        .catch(function(){
+          btn.disabled = false; btn.textContent = '신청하기';
+          err.textContent = '신청을 보내지 못했습니다. 잠시 후 다시 시도하시거나 02-444-1854로 전화 주세요.';
+        });
+    });
+  }
   /* 작은 화면 메뉴 */
   document.querySelector('.menu').addEventListener('click', function(){
     var o = document.body.classList.toggle('menu-open'); this.setAttribute('aria-expanded', o ? 'true' : 'false');

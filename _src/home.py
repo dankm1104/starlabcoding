@@ -849,6 +849,39 @@ JS = r'''
         });
     });
   }
+  /* 부트캠프 신청서 (2026-12-06): 같은 Apps Script로 kind=bootcamp를 보낸다 */
+  var bform = document.getElementById('bootForm');
+  if (bform) {
+    bform.elements['phone'].addEventListener('input', function(){
+      var d = this.value.replace(/\D/g, '').slice(0, 11);
+      this.value = d.length > 7 ? d.replace(/(\d{3})(\d{3,4})(\d{4})/, '$1-$2-$3') : d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d;
+    });
+    bform.addEventListener('submit', function(e){
+      e.preventDefault();
+      var f = bform.elements, err = document.getElementById('bferr'), btn = document.getElementById('bsubmit'), miss = [];
+      var how = Array.prototype.map.call(bform.querySelectorAll('input[name=how]:checked'), function(i){ return i.value; }).join(', ');
+      var d = { kind: 'bootcamp', name: f['name'].value.trim(), school: f['school'].value.trim(), grade: f['grade'].value, phone: f['phone'].value.trim(),
+                exp: f['exp'].value.trim(), how: how, memo: f['memo'].value.trim(), ref: window.SL_REF || '', website: f['website'].value,
+                agree: f['agree'].checked, page: location.pathname, src: window.SL_SRC || {} };
+      if (!d.name) miss.push('학생 이름'); if (!d.school) miss.push('학교'); if (!d.grade) miss.push('학년');
+      if (!/^01\d-?\d{3,4}-?\d{4}$/.test(d.phone)) miss.push('학부모 연락처');
+      if (!d.how) miss.push('알게 된 경로'); if (!d.agree) miss.push('개인정보 동의');
+      if (miss.length) { err.textContent = '아래 항목을 확인해 주세요: ' + miss.join(', '); return; }
+      err.textContent = ''; btn.disabled = true; btn.textContent = '보내는 중…';
+      fetch(window.FORM_ENDPOINT, { method: 'POST', body: JSON.stringify(d) })
+        .then(function(r){ return r.json(); })
+        .then(function(res){
+          if (!res || !res.ok) throw new Error('fail');
+          bform.hidden = true; document.getElementById('bootDone').hidden = false;
+          if (window.gtag) gtag('event', 'generate_lead', { form_name: 'bootcamp' }); if (window.naverLead) naverLead();
+          bform.reset();
+        })
+        .catch(function(){
+          btn.disabled = false; btn.textContent = '신청하기';
+          err.textContent = '신청을 보내지 못했습니다. 잠시 후 다시 시도하시거나 02-444-1854로 전화 주세요.';
+        });
+    });
+  }
   /* 작은 화면 메뉴 */
   document.querySelector('.menu').addEventListener('click', function(){
     var o = document.body.classList.toggle('menu-open'); this.setAttribute('aria-expanded', o ? 'true' : 'false');
@@ -1186,6 +1219,55 @@ def sample():
   </div>
 </div></section>
 </div>'''
+
+# 초등 로봇 부트캠프 신청 (2026-12-06 원장 "부트캠프 신청은 별도의 폼이 있어야", "남들을 좀 봐바", "경로확인용 질문" 넣기).
+# 다른 학원 캠프 신청서(디랩·디캠프)처럼 짧게: 이름·학교·학년·연락처·경험·알게 된 경로·남기실 말씀·동의.
+# 시작일은 정해져 있어 희망 주를 묻지 않는다. 같은 Apps Script로 kind='bootcamp'를 보내 명단Metadata에 한 줄 쌓는다
+BOOT_HOW = ['네이버 블로그', '네이버 검색', '당근', '지인 소개', '학원 간판', '맘카페', '인스타그램', '기타']
+
+def bootcamp():
+    grades = ''.join(f'<option>{g}</option>' for g in ['초3', '초4', '초5', '초6'])
+    how = '<div class="tg">' + ''.join(f'<label class="t"><input type="checkbox" name="how" value="{v}"><span>{v}</span></label>' for v in BOOT_HOW) + '</div>'
+    form = f'''<form class="af" id="bootForm" novalidate>
+      <label class="fd"><span class="fl">학생 이름<em>필수</em></span><input type="text" name="name" maxlength="30" autocomplete="off" required></label>
+      <div class="frow2">
+        <label class="fd"><span class="fl">학교<em>필수</em></span><input type="text" name="school" maxlength="20" autocomplete="off" placeholder="예: 광남초" required></label>
+        <label class="fd"><span class="fl">학년<em>필수</em></span><select name="grade" required><option value="">선택해 주세요</option>{grades}</select></label>
+      </div>
+      <p class="hint" style="margin-top:-8px">학년은 지금(2026년) 학년으로 골라 주세요.</p>
+      <label class="fd"><span class="fl">학부모 연락처<em>필수</em></span><input type="tel" name="phone" inputmode="numeric" placeholder="010-0000-0000" maxlength="13" required></label>
+      <label class="fd"><span class="fl">로봇·코딩 경험</span><input type="text" name="exp" maxlength="60" autocomplete="off" placeholder="예: 없음 / 방과후 스크래치 6개월"></label>
+      <div class="fd"><span class="fl">스타랩을 어떻게 알게 되셨나요?<em>필수</em></span>{how}<p class="hint">여러 개를 골라도 됩니다.</p></div>
+      <label class="fd"><span class="fl">남기실 말씀</span><textarea name="memo" maxlength="500" placeholder="궁금한 점이나 미리 알려 주실 내용을 적어 주세요."></textarea></label>
+      <div class="agree">
+        <dl><dt>수집 항목</dt><dd>학생 이름, 학교, 학년, 학부모 연락처, 로봇·코딩 경험, 알게 된 경로, 남기신 말씀</dd>
+        <dt>이용 목적</dt><dd>부트캠프 신청 확인과 일정 안내, 상담과 상담 이력 관리</dd>
+        <dt>보유 기간</dt><dd>상담 이력으로 보관하며, 삭제를 요청하시면 바로 파기합니다</dd></dl>
+        <p class="hint">동의하지 않으셔도 됩니다. 이 경우 온라인 신청은 어렵고, 전화(02-444-1854)로 신청하실 수 있습니다.</p>
+        <label class="ck"><input type="checkbox" name="agree"><span>개인정보 수집·이용에 동의합니다 <em>필수</em></span></label>
+      </div>
+      <div class="hp" aria-hidden="true"><label>웹사이트<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <p class="ferr" id="bferr" role="alert"></p>
+      <div class="fsub"><button class="pill big" type="submit" id="bsubmit">신청하기</button><span>확인 후 남겨 주신 번호로 연락드립니다.</span></div>
+    </form>
+    <div class="done" id="bootDone" hidden><span class="dk" aria-hidden="true">✓</span><h3>신청이 접수되었습니다</h3><p>확인 후 남겨 주신 번호로 연락드립니다.<br>급하시면 02-444-1854로 전화 주세요.</p>{go('첫 페이지로', '#home')}</div>'''
+    aside = '''<aside class="aside"><h3>초등 로봇 부트캠프</h3>
+      <dl class="ad"><dt>대상</dt><dd>초등 4·5학년<small>로봇코딩이 처음이거나 기초가 부족한 학생</small></dd>
+      <dt>일정</dt><dd>1월 5일(화)부터<small>겨울방학 화·수 오전 10:00 ~ 12:00, 8회</small></dd>
+      <dt>인원</dt><dd>한 반 최대 4명<small>선착순</small></dd>
+      <dt>교구</dt><dd>레고 스파이크 프라임<small>학원에서 준비합니다</small></dd></dl>
+      <p>전화로 신청하셔도 됩니다.</p><a class="pill ghost" href="tel:024441854">전화 02-444-1854</a></aside>'''
+    return f'''
+<div class="view" data-view="bootcamp" data-title="초등 로봇 부트캠프 신청 · 스타랩코딩학원 광진점">
+<section class="phero"><div class="cols">
+  {phero('초등 로봇 부트캠프', '초등 로봇 부트캠프<br>신청하기', '기초부터 정규반 편입까지, 겨울방학 집중과정입니다.<br>신청을 남겨 주시면 확인 후 연락드립니다.')}
+</div></section>
+<section style="padding-top:0"><div class="cols"><div class="apply appear"><div class="formcard">{form}</div>{aside}</div></div></section>
+</div>'''
+
+def bootcamp_page(HEAD, ENDPOINT):
+    """초등 로봇 부트캠프 신청서 (bootcamp.html)"""
+    return relink(shell(HEAD, ENDPOINT, bootcamp(), start='bootcamp'), './', '')
 
 def shell(HEAD, ENDPOINT, main, start='home', current=None):
     """문서 틀. main은 <main> 안에 들어갈 것. 첫 페이지 밖의 문서는 relink()로 링크를 고친다"""

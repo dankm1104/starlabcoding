@@ -15,6 +15,7 @@ function doPost(e) {
   try {
     const p = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (p.website) return out({ ok: true });            // 자동 등록 차단용 숨은 칸
+    if (p.kind === 'bootcamp') return bootcamp(p, lock);   // 초등 로봇 부트캠프 신청 (bootcamp.html, 2026-12-06)
     const v = {
       name: clip(p.name, 30), grade: clip(p.grade, 10), phone: clip(p.phone, 13),
       exp: clip(p.exp, 60), days: clip(p.days, 30), times: clip(p.times, 80), memo: clip(p.memo, 500),
@@ -61,6 +62,52 @@ function doPost(e) {
     try { lock.releaseLock(); } catch (x) {}
     return out({ ok: false, error: 'server' });
   }
+}
+
+// 부트캠프 신청 (2026-12-06 원장): 샘플클래스와 같은 명단Metadata에 한 줄, 특이사항 앞에 '홈페이지 부트캠프 신청'.
+// 신청자가 고른 '알게 된 경로'(원장 "경로확인용 질문")와 사이트가 잡은 유입 경로를 둘 다 적는다
+function bootcamp(p, lock) {
+  const v = {
+    name: clip(p.name, 30), school: clip(p.school, 20), grade: clip(p.grade, 10), phone: clip(p.phone, 13),
+    exp: clip(p.exp, 60), how: clip(p.how, 80), memo: clip(p.memo, 500),
+    ref: String(p.ref || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20), refname: ''
+  };
+  if (!v.name || !v.grade || !v.school || !/^01\d-?\d{3,4}-?\d{4}$/.test(v.phone) || !v.how || !p.agree) {
+    return out({ ok: false, error: 'invalid' });
+  }
+  v.refwho = who(v.ref);
+  const now = new Date();
+  const from = source(p.src, now);
+  const date = Utilities.formatDate(now, 'Asia/Seoul', 'M월 d일');
+  const note = ['홈페이지 부트캠프 신청', v.school + ' ' + v.grade, '경험: ' + (v.exp || '-'), '알게 된 경로: ' + v.how]
+    .concat(v.memo ? ['남기신 말씀: ' + v.memo] : []).concat(intro(v) ? ['소개: ' + intro(v)] : []).concat(from ? ['유입: ' + from] : []).join(', ');
+
+  lock.waitLock(20000);
+  const sh = SpreadsheetApp.openById(BOOK_ID).getSheetByName(TAB);
+  sh.appendRow([nextNo(sh), v.name, age(v.grade), v.phone, date, '온라인문의', note]);
+  lock.releaseLock();
+
+  MailApp.sendEmail({
+    to: TO,
+    subject: '[홈페이지] 부트캠프 신청 - ' + v.name + ' (' + v.school + ' ' + v.grade + ')',
+    name: '스타랩 광진점 홈페이지',
+    body: [
+      '광진점 홈페이지로 초등 로봇 부트캠프 신청이 들어왔습니다.',
+      '',
+      '학생 이름: ' + v.name,
+      '학교·학년: ' + v.school + ' ' + v.grade,
+      '학부모 연락처: ' + v.phone,
+      '로봇·코딩 경험: ' + (v.exp || '-'),
+      '알게 된 경로(신청자 선택): ' + v.how,
+      '남기신 말씀: ' + (v.memo || '-'),
+      '소개 링크: ' + (intro(v) || '-'),
+      '유입 경로(자동): ' + (from || '-'),
+      '',
+      '신청 시각: ' + Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd HH:mm'),
+      '스타랩 통합관리 > 명단Metadata 맨 아래에 기록했습니다.'
+    ].join('\n')
+  });
+  return out({ ok: true });
 }
 
 // 소개: 소개 링크로 왔으면 '소개한 분 (링크 값)', 직접 적었으면 적은 이름
