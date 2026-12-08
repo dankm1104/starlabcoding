@@ -1226,7 +1226,7 @@ def sample():
 BOOT_HOW = ['네이버 블로그', '네이버 검색', '당근', '지인 소개', '학원 간판', '맘카페', '인스타그램', '기타']
 
 def bootcamp():
-    grades = ''.join(f'<option>{g}</option>' for g in ['초3', '초4', '초5'])
+    grades = ''.join(f'<option>{g}</option>' for g in ['초2', '초3', '초4', '초5'])
     how = '<div class="tg">' + ''.join(f'<label class="t"><input type="checkbox" name="how" value="{v}"><span>{v}</span></label>' for v in BOOT_HOW) + '</div>'
     form = f'''<form class="af" id="bootForm" novalidate>
       <label class="fd"><span class="fl">학생 이름<em>필수</em></span><input type="text" name="name" maxlength="30" autocomplete="off" required></label>
@@ -1252,7 +1252,7 @@ def bootcamp():
     </form>
     <div class="done" id="bootDone" hidden><span class="dk" aria-hidden="true">✓</span><h3>신청이 접수되었습니다</h3><p>확인 후 남겨 주신 번호로 연락드립니다.<br>급하시면 02-444-1854로 전화 주세요.</p>{go('첫 페이지로', '#home')}</div>'''
     aside = '''<aside class="aside"><h3>초등 로봇 부트캠프</h3>
-      <dl class="ad"><dt>대상</dt><dd>초등 3~5학년<small>로봇코딩이 처음이거나 기초가 부족한 학생</small></dd>
+      <dl class="ad"><dt>대상</dt><dd>초등 2~5학년<small>로봇코딩이 처음이거나 기초가 부족한 학생</small></dd>
       <dt>일정</dt><dd>1월 5일(화)부터<small>겨울방학 화·수 오전 10:00 ~ 12:00, 8회</small></dd>
       <dt>인원</dt><dd>한 반 최대 4명<small>선착순</small></dd>
       <dt>교구</dt><dd>레고 스파이크 프라임<small>학원에서 준비합니다</small></dd></dl>

@@ -335,7 +335,7 @@ write(f"{OUT}/sample.html", homepage.sample_page(head_of("샘플클래스 신청
 
 # 초등 로봇 부트캠프 신청 (2026-12-06 원장): 샘플클래스와 같은 Apps Script로 kind='bootcamp'를 보낸다
 write(f"{OUT}/bootcamp.html", homepage.bootcamp_page(head_of("초등 로봇 부트캠프 신청 | 광진구 스타랩코딩학원",
-      "스타랩코딩학원 광진점 초등 로봇 부트캠프 신청. 초등 3~5학년, 1월 5일(화)부터 겨울방학 화·수 오전 10시~12시 8회, 한 반 최대 4명, 레고 스파이크 프라임.",
+      "스타랩코딩학원 광진점 초등 로봇 부트캠프 신청. 초등 2~5학년, 1월 5일(화)부터 겨울방학 화·수 오전 10시~12시 8회, 한 반 최대 4명, 레고 스파이크 프라임.",
       "bootcamp.html", ""), FORM_ENDPOINT))
 
 # 학원 등록카드 (2026-10-16): 학원 태블릿에서 학부모가 작성·서명 → 앱스크립트 '광진점 등록카드'(register_apps_script.gs)
