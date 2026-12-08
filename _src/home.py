@@ -1226,7 +1226,7 @@ def sample():
 BOOT_HOW = ['네이버 블로그', '네이버 검색', '당근', '지인 소개', '학원 간판', '맘카페', '인스타그램', '기타']
 
 def bootcamp():
-    grades = ''.join(f'<option>{g}</option>' for g in ['초3', '초4', '초5', '초6'])
+    grades = ''.join(f'<option>{g}</option>' for g in ['초3', '초4', '초5'])
     how = '<div class="tg">' + ''.join(f'<label class="t"><input type="checkbox" name="how" value="{v}"><span>{v}</span></label>' for v in BOOT_HOW) + '</div>'
     form = f'''<form class="af" id="bootForm" novalidate>
       <label class="fd"><span class="fl">학생 이름<em>필수</em></span><input type="text" name="name" maxlength="30" autocomplete="off" required></label>
