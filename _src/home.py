@@ -701,6 +701,18 @@ input,select,textarea,button{font:inherit;color:inherit}
   .brand b{font-size:14px}
 }
 @media (max-width:380px){.brand b{display:none}}
+/* 부트캠프 안내 띠·메뉴·팝업 (2026-12-08 원장 "1,3번 같이 들어간다") */
+.bcbar{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;background:var(--ink);color:#fff;font-size:15px;line-height:1.4;padding:11px 20px;text-align:center}
+.bcbar b{font-weight:700}.bcbar .d{opacity:.85}.bcbar .go{color:var(--o);font-weight:700}.bcbar .s{display:none}
+.nav a.bc,.mnav a.bc{color:var(--em);font-weight:600}
+.bcpop{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.bcpop[hidden]{display:none}
+.bcpop .bcard{width:min(380px,84vw,calc((88vh - 50px) / @@BCR@@));background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.bcpop a.im{display:block}.bcpop img{display:block;width:100%;height:auto}
+.bcpop .brow{display:flex;border-top:1px solid var(--line)}
+.bcpop .brow button{flex:1;background:none;border:0;padding:14px 0;font:inherit;font-size:14px;color:var(--g5);cursor:pointer}
+.bcpop .brow button+button{border-left:1px solid var(--line);color:var(--ink);font-weight:700}
+@media (max-width:700px){.bcbar{font-size:13px;gap:10px;padding:10px 14px}.bcbar .l{display:none}.bcbar .s{display:inline}}
 @media (prefers-reduced-motion:reduce){.mq-t{animation:none;flex-wrap:wrap;width:auto;justify-content:center}.mq-t .lg:nth-child(n+11){display:none}.view.on{animation:none}.js .appear,.js .trackbox .bar,.js .bubble,.js .h1 .w{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}}
 '''
 
@@ -714,6 +726,7 @@ window.SL_REF=v||(m?m[1]:'')})();'''
 # 방문 경로 (2026-11-19 원장 "고치자. 신청자가 직접 기입하지 않고 우리가 추적하는 방법"): 어느 링크로 들어왔는지를 그 브라우저에 적어 두었다가
 # 샘플클래스 신청 때 함께 보낸다. 신청자는 아무것도 적지 않는다. 모든 문서에서 돈다(글 페이지로 들어와 신청 화면으로 넘어가도 남도록).
 # 한 번의 방문 기록 = 주소 꼬리표(utm_source 등)가 있으면 그것, 없으면 직전 사이트 주소, 둘 다 없으면 앱 표시(카카오톡 등)나 '모름'.
+# 사이트 안 안내 링크는 utm 대신 ?via=값 을 단다(2026-12-08, 부트캠프 띠·메뉴·팝업). GA 유입을 바꾸지 않고 l만 '꼬리표 homepage/값/페이지'로 남긴다(f는 그대로).
 # f = 처음 들어온 길, l = 마지막으로 들어온 길. 꼬리표·직전 사이트가 있는 방문만 l을 덮는다(주소를 직접 쳐서 다시 온 방문은 앞의 길을 지우지 않는다). 90일 지나면 버린다.
 SRC_JS = r"""(function(){var k='sl_src',now=Date.now(),o={},t=null,q=location.search;
 function g(n){var m=new RegExp('[?&]'+n+'=([^&#]*)').exec(q);if(!m)return'';try{return decodeURIComponent(m[1].replace(/\+/g,' ')).slice(0,60)}catch(e){return m[1].slice(0,60)}}
@@ -721,7 +734,8 @@ try{var s=g('utm_source'),h='',own=false,u=navigator.userAgent||'';
 try{h=document.referrer?new URL(document.referrer).hostname.slice(0,60):''}catch(e){}
 if(/(^|\.)starlabcoding\.co\.kr$/.test(h)){h='';own=true}
 var a=/KAKAOTALK/i.test(u)?'kakaotalk':/NAVER\(inapp/i.test(u)?'naver':/DaumApps/i.test(u)?'daum':/Instagram/i.test(u)?'instagram':/FBAN|FBAV/i.test(u)?'facebook':/daangn|karrot/i.test(u)?'daangn':'';
-if(s)t={s:s,m:g('utm_medium'),c:g('utm_campaign'),n:g('utm_content')};else if(h)t={h:h};
+var v=g('via');
+if(s)t={s:s,m:g('utm_medium'),c:g('utm_campaign'),n:g('utm_content')};else if(/^[a-z]{2,12}$/.test(v))t={s:'homepage',m:v,c:location.pathname.replace(/^\/|\.html$/g,'').slice(0,30)};else if(h)t={h:h};
 try{o=JSON.parse(localStorage.getItem(k)||'null')||{}}catch(e){o={}}
 if(o.f&&now-o.f.t>7776e6)o={};
 if(!t&&!o.l&&!own)t=a?{a:a}:{d:1};
@@ -1264,16 +1278,42 @@ def bootcamp():
 <section style="padding-top:0"><div class="cols"><div class="apply appear"><div class="formcard">{form}</div>{aside}</div></div></section>
 </div>'''
 
+# 부트캠프 안내 (2026-12-08 원장 "1,3번 같이 들어간다"): 모든 문서 맨 위 띠(부트캠프 신청서 제외)와 메뉴 '부트캠프', 첫 페이지 팝업.
+# 문구는 학원 메시지 기준 9절 ②와 당근 소식 제목. 링크는 ?via= 로 어디서 눌렀는지 남긴다(SRC_JS).
+# 팝업: 하루 한 번, 주소에 #칸(#sample 등)을 달고 들어오면 안 띄움, 포스터를 다 받은 뒤에 띄움. 포스터는 img/d/bootcamp-poster.jpg
+BC_POSTER = 'img/d/bootcamp-poster.jpg'
+BC_W, BC_H = 760, 1075  # 포스터 픽셀 크기(가로·세로). 팝업 크기를 이 비율로 잡는다. 원본은 보관함 겨울 포스터 v4 최종 A4 웹용(2480×3508)을 줄인 것
+BC_ALT = '광진구 스타랩 코딩학원 초등 로봇 부트캠프 포스터. 기초부터 정규반 편입까지, 스타랩 정규반 편입을 위한 겨울방학 집중과정. 초등 2~5학년, 한 반 최대 4명, 스파이크 프라임. 1월 5일(화) 개강, 화·수 오전 10~12시, 총 8회. 문의 02-444-1854'  # 포스터에 적힌 글
+BC_BAR = ('<a class="bcbar" href="/bootcamp.html?via=bar"><b class="l">기초부터 정규반 편입까지, 초등 로봇 부트캠프</b><b class="s">초등 로봇 부트캠프</b>'
+          '<span class="d">겨울방학 1월 5일 개강</span><span class="go"><span class="l">자세히 보기</span><span class="s">자세히</span> →</span></a>\n')
+BC_POP = f'''<div class="bcpop" id="bcpop" hidden role="dialog" aria-modal="true" aria-label="초등 로봇 부트캠프 안내"><div class="bcard">
+<a class="im" href="/bootcamp.html?via=popup"><img data-src="{BC_POSTER}" alt="@@BCALT@@" width="@@BCW@@" height="@@BCH@@"></a>
+<div class="brow"><button type="button">오늘 하루 보지 않기</button><button type="button">닫기</button></div></div></div>
+<script>(function(){{var p=document.getElementById('bcpop');if(!p)return;var K='sl_bcpop',d=new Date(),day=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+function sec(){{var h=location.hash.slice(1);return h&&h!=='home'}}
+if(sec())return;try{{if(localStorage.getItem(K)===day)return}}catch(e){{}}
+var im=p.querySelector('img');function esc(e){{if(e.key==='Escape')close()}}
+function close(){{p.hidden=true;document.removeEventListener('keydown',esc)}}
+p.addEventListener('click',function(e){{if(e.target===p||(e.target.closest&&e.target.closest('button')))close()}});
+im.onload=function(){{setTimeout(function(){{if(sec())return;p.hidden=false;document.addEventListener('keydown',esc);try{{localStorage.setItem(K,day)}}catch(e){{}}if(window.gtag)gtag('event','bootcamp_popup_view')}},400)}};
+im.src=im.getAttribute('data-src')}})();</script>
+'''
+
+BC_POP = BC_POP.replace('@@BCALT@@', BC_ALT).replace('@@BCW@@', str(BC_W)).replace('@@BCH@@', str(BC_H))
+CSS = CSS.replace('@@BCR@@', f'{BC_H / BC_W:.4f}')
+
 def bootcamp_page(HEAD, ENDPOINT):
     """초등 로봇 부트캠프 신청서 (bootcamp.html)"""
-    return relink(shell(HEAD, ENDPOINT, bootcamp(), start='bootcamp'), './', '')
+    return relink(shell(HEAD, ENDPOINT, bootcamp(), start='bootcamp', current='bootcamp', bar=False), './', '')
 
-def shell(HEAD, ENDPOINT, main, start='home', current=None):
-    """문서 틀. main은 <main> 안에 들어갈 것. 첫 페이지 밖의 문서는 relink()로 링크를 고친다"""
+def shell(HEAD, ENDPOINT, main, start='home', current=None, bar=True, popup=False):
+    """문서 틀. main은 <main> 안에 들어갈 것. 첫 페이지 밖의 문서는 relink()로 링크를 고친다.
+    bar: 맨 위 부트캠프 띠, popup: 부트캠프 팝업(첫 페이지만)"""
     nav = [('curriculum', '커리큘럼'), ('record', '대회·실적'), ('stories', '학원 소식')]
     cur = lambda k: ' aria-current="page"' if k == current else ''
-    navh = ''.join(f'<a href="#{k}" data-nav="{k}"{cur(k)}>{t}</a>' for k, t in nav) + '<a href="#visit">오시는 길</a>'
-    mnav = ''.join(f'<a href="#{k}" data-nav="{k}"{cur(k)}>{t}</a>' for k, t in nav) + f'<a href="#sample" data-nav="sample"{cur("sample")}>샘플클래스</a><a href="#visit">오시는 길</a><a class="tel2" href="tel:024441854">전화 02-444-1854</a>'
+    bc = f'<a class="bc" href="/bootcamp.html?via=nav"{cur("bootcamp")}>부트캠프</a>'
+    navh = bc + ''.join(f'<a href="#{k}" data-nav="{k}"{cur(k)}>{t}</a>' for k, t in nav) + '<a href="#visit">오시는 길</a>'
+    mnav = bc + ''.join(f'<a href="#{k}" data-nav="{k}"{cur(k)}>{t}</a>' for k, t in nav) + f'<a href="#sample" data-nav="sample"{cur("sample")}>샘플클래스</a><a href="#visit">오시는 길</a><a class="tel2" href="tel:024441854">전화 02-444-1854</a>'
     fcur = ''.join(f'<a href="#c-{SLUG[k]}">{c[0]}</a>' for k, c in enumerate(COURSES))
     return f'''<!doctype html>
 <html lang="ko">
@@ -1286,7 +1326,7 @@ def shell(HEAD, ENDPOINT, main, start='home', current=None):
 <style>{CSS}</style>
 </head>
 <body data-start="{start}">
-<header class="top"><div class="cols">
+{BC_BAR if bar else ''}<header class="top"><div class="cols">
   <a class="brand" href="#home"><img src="{IMG['logo.png']}" alt="스타랩 로고"><b>스타랩코딩학원</b></a>
   <nav class="nav" aria-label="주요 메뉴">{navh}</nav>
   <div class="right"><a class="tel" href="tel:024441854">02-444-1854</a>{SAMPLE}
@@ -1304,7 +1344,7 @@ def shell(HEAD, ENDPOINT, main, start='home', current=None):
   <p class="copy"><span>© 스타랩코딩학원 광진점</span><span>02-444-1854</span></p>
 </div></footer>
 <script>{JS}</script>
-</body>
+{BC_POP if popup else ''}</body>
 </html>
 '''
 
@@ -1318,7 +1358,7 @@ def one_h1(doc):
     return re.sub(r'<h1 class="h1">(.*?)</h1>', f, doc, flags=re.S)
 
 def page(HEAD, ENDPOINT):
-    return one_h1(shell(HEAD, ENDPOINT, '\n'.join([home(), curriculum(), record(), stories(), sample()])))
+    return one_h1(shell(HEAD, ENDPOINT, '\n'.join([home(), curriculum(), record(), stories(), sample()]), popup=True))
 
 def relink(doc, home_url, asset):
     """첫 페이지 밖 문서: 이 문서에 없는 칸(#curriculum 등)으로 가는 링크는 첫 페이지로, 사진 경로는 asset 기준으로"""

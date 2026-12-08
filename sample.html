@@ -75,12 +75,13 @@ if (window.slTrack) {
   window.gtag = function () { dataLayer.push(arguments); };
   gtag('js', new Date());
   gtag('config', 'G-SXYG0R5WMM');
-  // 버튼 클릭 기록: 전화, 샘플클래스 신청, 카카오톡, 지도
+  // 버튼 클릭 기록: 전화, 부트캠프(띠·메뉴·팝업, link_url의 via로 갈림), 샘플클래스 신청, 카카오톡, 지도
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a');
     if (!a) return;
     var h = a.getAttribute('href') || '';
     var name = h.indexOf('tel:') === 0 ? 'phone_click'
+      : /bootcamp\.html/.test(h) ? 'bootcamp_click'
       : /sub01-03-04|sample\.html|#sample$/.test(h) ? 'sample_class_click'
       : h.indexOf('pf.kakao.com') > -1 ? 'kakao_click'
       : /map\.kakao|map\.naver/.test(h) ? 'map_click' : '';
@@ -108,7 +109,8 @@ try{var s=g('utm_source'),h='',own=false,u=navigator.userAgent||'';
 try{h=document.referrer?new URL(document.referrer).hostname.slice(0,60):''}catch(e){}
 if(/(^|\.)starlabcoding\.co\.kr$/.test(h)){h='';own=true}
 var a=/KAKAOTALK/i.test(u)?'kakaotalk':/NAVER\(inapp/i.test(u)?'naver':/DaumApps/i.test(u)?'daum':/Instagram/i.test(u)?'instagram':/FBAN|FBAV/i.test(u)?'facebook':/daangn|karrot/i.test(u)?'daangn':'';
-if(s)t={s:s,m:g('utm_medium'),c:g('utm_campaign'),n:g('utm_content')};else if(h)t={h:h};
+var v=g('via');
+if(s)t={s:s,m:g('utm_medium'),c:g('utm_campaign'),n:g('utm_content')};else if(/^[a-z]{2,12}$/.test(v))t={s:'homepage',m:v,c:location.pathname.replace(/^\/|\.html$/g,'').slice(0,30)};else if(h)t={h:h};
 try{o=JSON.parse(localStorage.getItem(k)||'null')||{}}catch(e){o={}}
 if(o.f&&now-o.f.t>7776e6)o={};
 if(!t&&!o.l&&!own)t=a?{a:a}:{d:1};
@@ -688,16 +690,29 @@ input,select,textarea,button{font:inherit;color:inherit}
   .brand b{font-size:14px}
 }
 @media (max-width:380px){.brand b{display:none}}
+/* 부트캠프 안내 띠·메뉴·팝업 (2026-12-08 원장 "1,3번 같이 들어간다") */
+.bcbar{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;background:var(--ink);color:#fff;font-size:15px;line-height:1.4;padding:11px 20px;text-align:center}
+.bcbar b{font-weight:700}.bcbar .d{opacity:.85}.bcbar .go{color:var(--o);font-weight:700}.bcbar .s{display:none}
+.nav a.bc,.mnav a.bc{color:var(--em);font-weight:600}
+.bcpop{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.bcpop[hidden]{display:none}
+.bcpop .bcard{width:min(380px,84vw,calc((88vh - 50px) / 1.4145));background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.bcpop a.im{display:block}.bcpop img{display:block;width:100%;height:auto}
+.bcpop .brow{display:flex;border-top:1px solid var(--line)}
+.bcpop .brow button{flex:1;background:none;border:0;padding:14px 0;font:inherit;font-size:14px;color:var(--g5);cursor:pointer}
+.bcpop .brow button+button{border-left:1px solid var(--line);color:var(--ink);font-weight:700}
+@media (max-width:700px){.bcbar{font-size:13px;gap:10px;padding:10px 14px}.bcbar .l{display:none}.bcbar .s{display:inline}}
 @media (prefers-reduced-motion:reduce){.mq-t{animation:none;flex-wrap:wrap;width:auto;justify-content:center}.mq-t .lg:nth-child(n+11){display:none}.view.on{animation:none}.js .appear,.js .trackbox .bar,.js .bubble,.js .h1 .w{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 <body data-start="sample">
+<a class="bcbar" href="/bootcamp.html?via=bar"><b class="l">기초부터 정규반 편입까지, 초등 로봇 부트캠프</b><b class="s">초등 로봇 부트캠프</b><span class="d">겨울방학 1월 5일 개강</span><span class="go"><span class="l">자세히 보기</span><span class="s">자세히</span> →</span></a>
 <header class="top"><div class="cols">
   <a class="brand" href="./"><img src="img/logo.png" alt="스타랩 로고"><b>스타랩코딩학원</b></a>
-  <nav class="nav" aria-label="주요 메뉴"><a href="./#curriculum" data-nav="curriculum">커리큘럼</a><a href="./#record" data-nav="record">대회·실적</a><a href="./#stories" data-nav="stories">학원 소식</a><a href="#visit">오시는 길</a></nav>
+  <nav class="nav" aria-label="주요 메뉴"><a class="bc" href="/bootcamp.html?via=nav">부트캠프</a><a href="./#curriculum" data-nav="curriculum">커리큘럼</a><a href="./#record" data-nav="record">대회·실적</a><a href="./#stories" data-nav="stories">학원 소식</a><a href="#visit">오시는 길</a></nav>
   <div class="right"><a class="tel" href="tel:024441854">02-444-1854</a><a class="pill " href="#sample">샘플클래스 신청</a>
     <button type="button" class="menu" aria-label="메뉴" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16 M4 12h16 M4 17h16"/></svg></button></div>
-</div><nav class="mnav" aria-label="메뉴"><a href="./#curriculum" data-nav="curriculum">커리큘럼</a><a href="./#record" data-nav="record">대회·실적</a><a href="./#stories" data-nav="stories">학원 소식</a><a href="#sample" data-nav="sample" aria-current="page">샘플클래스</a><a href="#visit">오시는 길</a><a class="tel2" href="tel:024441854">전화 02-444-1854</a></nav></header>
+</div><nav class="mnav" aria-label="메뉴"><a class="bc" href="/bootcamp.html?via=nav">부트캠프</a><a href="./#curriculum" data-nav="curriculum">커리큘럼</a><a href="./#record" data-nav="record">대회·실적</a><a href="./#stories" data-nav="stories">학원 소식</a><a href="#sample" data-nav="sample" aria-current="page">샘플클래스</a><a href="#visit">오시는 길</a><a class="tel2" href="tel:024441854">전화 02-444-1854</a></nav></header>
 <main>
 
 <div class="view" data-view="sample" data-title="샘플클래스 신청 · 스타랩코딩학원 광진점">

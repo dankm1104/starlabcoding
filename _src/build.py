@@ -38,12 +38,13 @@ if (window.slTrack) {
   window.gtag = function () { dataLayer.push(arguments); };
   gtag('js', new Date());
   gtag('config', '@@GA@@');
-  // 버튼 클릭 기록: 전화, 샘플클래스 신청, 카카오톡, 지도
+  // 버튼 클릭 기록: 전화, 부트캠프(띠·메뉴·팝업, link_url의 via로 갈림), 샘플클래스 신청, 카카오톡, 지도
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a');
     if (!a) return;
     var h = a.getAttribute('href') || '';
     var name = h.indexOf('tel:') === 0 ? 'phone_click'
+      : /bootcamp\\.html/.test(h) ? 'bootcamp_click'
       : /sub01-03-04|sample\\.html|#sample$/.test(h) ? 'sample_class_click'
       : h.indexOf('pf.kakao.com') > -1 ? 'kakao_click'
       : /map\\.kakao|map\\.naver/.test(h) ? 'map_click' : '';
