@@ -53,6 +53,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .choices{display:flex;flex-wrap:wrap;gap:8px}
 .choices label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:14.5px;cursor:pointer;background:var(--bg)}
 .choices input{accent-color:var(--o);width:18px;height:18px;margin:0}
+.choices.bad{background:none!important}
+.choices.bad label{border-color:var(--danger);background:#FFF5F2}
 .clause{border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .ch{display:flex;align-items:center;gap:8px}
 .ch h3{margin:0;font-size:15.5px;font-weight:700}
@@ -133,7 +135,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     </section>
 
     <section class="card">
-      <h2 class="ct">알게 된 경로 <span class="opt">선택 · 복수 가능</span></h2>
+      <h2 class="ct">알게 된 경로<span class="req">*</span> <span class="opt">복수 가능</span></h2>
       <div class="choices" id="src">
         <label><input type="checkbox" value="네이버 검색">네이버 검색</label>
         <label><input type="checkbox" value="네이버 블로그">네이버 블로그</label>
@@ -288,6 +290,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   });
   /* 알게 된 경로 기타 → 입력칸 */
   $('src_etc').addEventListener('change', function(){ $('etcWrap').hidden = !this.checked; if (this.checked) $('src_etc_txt').focus(); });
+  $('src').addEventListener('change', function(){ this.classList.remove('bad'); });
   form.addEventListener('input', function(e){ if (e.target.classList) e.target.classList.remove('bad'); });
   form.addEventListener('change', function(e){ if (e.target.classList) e.target.classList.remove('bad'); });
 
@@ -322,6 +325,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     if ($('p_rel').value === '기타') need('p_rel_etc', '관계');
     need('p_phone', '보호자 휴대폰', /^01\d-\d{4}-\d{4}$/.test($('p_phone').value));
     ['s_phone', 'p_phone2'].forEach(function(id){ var v = $(id).value; if (v && !/^01\d-\d{4}-\d{4}$/.test(v)) need(id, id === 's_phone' ? '학생 휴대폰' : '비상 연락처', false); });
+    if (!document.querySelector('#src input:checked')) { $('src').classList.add('bad'); miss.push('알게 된 경로'); }
+    if ($('src_etc').checked) need('src_etc_txt', '알게 된 경로');
     if (!$('a_refund').checked) miss.push('교습비 반환 기준 확인');
     if (!$('a_privacy').checked) miss.push('개인정보 동의');
     if (!signed) { $('sigbox').classList.add('bad'); miss.push('보호자 서명'); }
