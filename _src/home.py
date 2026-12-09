@@ -82,22 +82,32 @@ MEDIA = {  # 과정별 사진: 실제 수업 사진이 있으면 그것, 없으�
     5: ('img', 'expo.jpg', '2023 대한민국 산업기술 R&amp;D대전에 전시된 학생 임베디드 작품'),
 }
 # 주요 수상: 2026 학부모 소개자료 11쪽의 네 칸 그대로 (표기는 소개자료 우선, 연도는 마스터파일)
+# 맨 앞 한 장은 넓게(첫 카드, .aw .awtop): 2026 청소년 로보틱스 챌린지 (원장 2026-12-08 '현대오토에버 대표이사상'을 앞세움, 12-09 부문명만)
 AWARDS = [
+    ('2026', '청소년 로보틱스 챌린지', '현대오토에버 대표이사상', '기초트랙 장려상'),
     ('2025', '정보올림피아드(KOI)', '금상', '초등부 1차·2차대회'),
     ('2022', 'FLL 퓨처 디자이너', '종합 1위', '챌린지 · 로봇 퍼포먼스 1위'),
     ('2023', '로보컵 코리아 오픈', '1위 · 3위', '레스큐 프라이머리'),
     ('2024', '로보텍스 아시아 챔피언십', '3위', '로봇 스모 1kg'),
 ]
-# 그 밖의 수상: 마스터파일 수상실적 탭 (학생 이름·주관 기관 상 이름 없이, 위 네 칸 제외)
+# 그 밖의 수상: 마스터파일 수상실적 탭 (학생 이름·주관 기관 상 이름 없이, 위 카드 제외)
+# 원장 2026-12-09: 본선 진출도 넣는다(공식 명칭 그대로), 부문명만 쓴다(초등부 같은 구분 없음),
+# 교내 발명대회는 해마다 맨 끝 줄에 학교 수·수상 인원만(학교·학생 이름 없음)
 MORE = [
+    ('2026', [('로보텍스 전국대회', '로봇 스모 1kg, 포크레이스', '세계대회 진출권 3팀'),
+              ('한국코드페어', 'SW공모전', '본선 진출'),
+              ('교내 과학발명품경진대회', '3개 학교', '3명 수상')]),
     ('2025', [('로보텍스 전국대회', '로봇 스모 1kg', '4위, 장려상 3팀 (세계대회 진출권)'),
               ('청소년 IT 경시대회', '파이썬 부문', '동상, 장려상'),
               ('FLL 전국대회', '익스플로어', 'Innovative Idea Award, Effective Solution Award'),
-              ('NYPC', '', '본선 진출')]),
+              ('한국코드페어', 'SW공모전', '본선 진출'),
+              ('NYPC', '', '본선 진출'),
+              ('교내 과학발명품경진대회', '4개 학교', '5명 수상')]),
     ('2024', [('로보텍스 전국대회', '로봇 스모 1kg', 'Best Team Award 2팀 (월드·아시아 챔피언십 진출권)'),
               ('임베디드 SW 경진대회', '메이커 히어로즈', '장려상, 아이디어상, 입선'),
               ('FLL 전국대회', '익스플로어', 'Excellent PT Award, Effective Solution Award, Innovative Idea Award'),
-              ('FLL 퓨처 디자이너', '', 'Creator Award')]),
+              ('FLL 퓨처 디자이너', '', 'Creator Award'),
+              ('교내 과학발명품경진대회', '2개 학교', '3명 수상')]),
     ('2023', [('WRO 코리아 오픈', '프렌드십 챌린지', '동상, 장려상 2팀'),
               ('임베디드 SW 경진대회', '주니어 메이커', '우수상, 특별상')]),
     ('2022', [('FLL 전국대회', '익스플로어', 'Smart Solution Award (세계대회 진출권), Excellent PT Award')]),
@@ -535,10 +545,13 @@ a.blk:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(28,28,30,.08)}
 /* 주요 수상: 소개자료처럼 네 칸 강조 카드 */
 .aw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:1144px;margin-inline:auto}
 .aw article{border-radius:24px;padding:32px 36px;min-height:248px;display:flex;flex-direction:column;gap:6px;background:#fff}
-.aw article:nth-child(1){background:var(--o)}
-.aw article:nth-child(2){background:#FBE9CF}
-.aw article:nth-child(3){background:#FFD7C4}
-.aw article:nth-child(4){background:#FFC24A}
+.aw article.awtop{grid-column:1/-1;background:var(--ink);color:#fff;min-height:232px}
+.aw article.awtop .ae i{color:var(--o);opacity:1}
+.aw article.awtop .ar2{text-wrap:balance}
+.aw article:nth-child(2){background:var(--o)}
+.aw article:nth-child(3){background:#FBE9CF}
+.aw article:nth-child(4){background:#FFD7C4}
+.aw article:nth-child(5){background:#FFC24A}
 .aw .ae{font-size:17px;font-weight:600;letter-spacing:-.01em;display:flex;gap:10px;align-items:baseline}
 .aw .ae i{font-style:normal;font-weight:500;font-variant-numeric:tabular-nums;opacity:.6}
 .aw .ar2{font-size:clamp(56px,6.4vw,88px);font-weight:700;letter-spacing:-.045em;line-height:1.05;margin-top:auto}
@@ -984,7 +997,7 @@ def home():
 </div></section>
 
 <section class="proofsec" style="padding-top:16px"><div class="cols">
-  {photo_card('', 'hero.jpg', '대회·실적', '6년 연속 전국대회 수상<br>10회 이상 세계대회 진출', '2025 로보텍스·MRC 코리아 인터내셔널 대회에 출전한 스타랩 선수단', '대회·실적 보기', '#record', 'center 62%')}
+  {photo_card('', 'hero.jpg', '대회·실적', '7년 연속 전국대회 수상<br>10회 이상 세계대회 진출', '2025 로보텍스·MRC 코리아 인터내셔널 대회에 출전한 스타랩 선수단', '대회·실적 보기', '#record', 'center 62%')}
 </div></section>
 
 <section class="hmethod"><div class="cols">
@@ -1090,8 +1103,9 @@ def record():
     one = ''.join(f'<div class="lg"><img src="{LG[lg]}" alt="{name}" style="{"height" if d == "h" else "width"}:{v}px"></div>' for name, lg, d, v in LOGOS)
     two = one.replace('alt="', 'aria-hidden="true" alt="')
     logos = f'<div class="mq" aria-label="출전 대회"><div class="mq-t">{one}{two}</div></div>'
-    cards = ''.join(f'<article><p class="ae">{n}<i>{y}</i></p><p class="ar2">{r}</p><p class="as">{d}</p></article>'
-                    for y, n, r, d in AWARDS)
+    top = ' class="awtop"'
+    cards = ''.join(f'<article{top if i == 0 else ""}><p class="ae">{n}<i>{y}</i></p><p class="ar2">{r}</p><p class="as">{d}</p></article>'
+                    for i, (y, n, r, d) in enumerate(AWARDS))
     more = ''
     for y, rows in MORE:
         lis = ''.join(f'<li><b>{n}' + (f' <small>· {p}</small>' if p else '') + f'</b><span>{r}</span></li>' for n, p, r in rows)
@@ -1104,7 +1118,7 @@ def record():
 <section class="mqsec appear">{logos}</section>
 <section style="padding-top:48px;padding-bottom:72px"><div class="cols">
   <ul class="stats appear" aria-label="한눈에 보기">
-    <li><b><span class="cu" data-to="6">6</span>년 연속</b><span>전국대회 수상</span></li>
+    <li><b><span class="cu" data-to="7">7</span>년 연속</b><span>전국대회 수상</span></li>
     <li><b><span class="cu" data-to="10">10</span>회+</b><span>세계대회 진출</span></li>
     <li><b><span class="cu" data-to="600">600</span>차시</b><span>유치부터 고3까지 잇는 커리큘럼</span></li>
     <li><b><span class="cu" data-to="400">400</span>명+</b><span>누적 수강생</span></li>
