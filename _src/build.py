@@ -339,6 +339,11 @@ write(f"{OUT}/bootcamp.html", homepage.bootcamp_page(head_of("초등 로봇 부�
       "스타랩코딩학원 광진점 초등 로봇 부트캠프 신청. 초등 2~5학년, 1월 5일(화)부터 겨울방학 화·수 오전 10시~12시 8회, 한 반 최대 4명, 레고 스파이크 프라임.",
       "bootcamp.html", ""), FORM_ENDPOINT))
 
+# 당근 광고 랜딩 (2026-12-10 원장 "픽스 진행"): 폰 한 장짜리 샘플클래스 신청 페이지. 메뉴·사이트맵에 넣지 않는다(noindex)
+# 광고별 첫 화면은 주소 끝 ?ad=camp|seven 또는 utm_content. 그림은 img/start/ (수업 실사·영상만, AI 그림 금지)
+write(f"{OUT}/start.html", open("start.html", encoding="utf-8").read()
+      .replace("__GA__", GA_ID).replace("__FORM_ENDPOINT__", FORM_ENDPOINT).replace("__SRC_JS__", homepage.SRC_JS.strip()))
+
 # 학원 등록카드 (2026-10-16): 학원 태블릿에서 학부모가 작성·서명 → 앱스크립트 '광진점 등록카드'(register_apps_script.gs)
 # → 원장 드라이브 '스타랩 등록서류' 서명 PDF + 원장 전용 시트 + 원장 메일. 메뉴·사이트맵·통계에 넣지 않는다(noindex)
 REG_ENDPOINT = "https://script.google.com/macros/s/AKfycbxdMHel_wWxqdaETRVZYy4LJYrUm2f0g0LrxdnKkQMIT4QigdJTDvz_BfHx1CddBbU5/exec"
