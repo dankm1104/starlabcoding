@@ -729,14 +729,12 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
 .vh-t .eye{color:var(--oh);font-size:17px;font-weight:700}
 .vhero .h1{font-size:clamp(2.1rem,3.9vw,3.6rem);font-weight:800;line-height:1.22;letter-spacing:-.025em;color:#fff}
 .vh-t .sub{color:rgba(255,255,255,.9);font-size:19px;line-height:1.55;max-width:none}
-.vh-pl{display:none}
 .vh-t .btns{justify-content:flex-start;gap:12px;margin-top:14px}
 .vh-t .pill{height:54px;padding:0 26px;font-size:17px;font-weight:700}
 .vh-t .pill.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7)}
 .vh-t .pill.ghost:hover{background:rgba(255,255,255,.12)}
 .vh-proof{padding:0;border-top:1px solid #ECEAE7}
 .vh-proof .cols{display:flex;align-items:center;gap:48px;min-height:112px;padding-inline:clamp(20px,5.5vw,80px)}
-.vp-t{font-size:22px;line-height:1.35;font-weight:800;letter-spacing:-.01em;flex:none}.vp-t span{display:block;color:var(--oi)}
 .vh-proof .logos{flex:1 1 auto;margin:0;min-width:0}.vh-proof .logos .slot{height:112px}.vh-proof .logos img{transform:scale(.85)}
 .mbar{display:none}
 @media (max-width:700px){
@@ -747,12 +745,10 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
   .vh-t{gap:12px}.vh-t .eye{font-size:14px}
   .vhero .h1{font-size:30px;line-height:1.3}
   .vh-t .sub{font-size:15px}
-  .vh-pl{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px;line-height:1.4;font-weight:700}
-  .vh-pl i{width:6px;height:6px;border-radius:3px;background:var(--o);flex:none}
   .vh-t .btns{margin-top:2px}.vh-t .btns .pill:not(.ghost){display:none}
   .vh-t .pill.ghost{height:44px;padding:0;box-shadow:none;font-size:15px}
   .vh-proof .cols{flex-direction:column;align-items:stretch;gap:0;min-height:0;padding-block:8px}
-  .vp-t{display:none}.vh-proof .logos .slot{height:76px}
+  .vh-proof .logos .slot{height:76px}
   .mbar{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:45;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #ECEAE7}
   .mbar a{height:48px;border-radius:48px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:700}
   .mbar .call{box-shadow:inset 0 0 0 1.5px #D9D6D2;color:var(--ink)}
@@ -1015,9 +1011,10 @@ def photo_card(img_key, fallback, eye, title, sub, more_text, more_href, pos='ce
 # 첫 화면 (2026-12-14 원장 "A안으로 간다. 팝업 없이 띠와 메뉴로, 4번은 반영"): 화면 가득 수업 장면 위에 글, 메뉴는 그 위에 겹친다.
 # 폰은 아래 고정 띠(전화 | 샘플클래스 신청). 첫 방문 부트캠프 팝업은 없앴다(page()의 popup=False).
 # 제목: 원장 2026-12-14 09:23 "코딩으로 특별해지고 싶은 학생을 찾습니다. 이걸로 일단 가보자" (학원 메시지 기준 1번에 올림).
-# 아랫줄은 원장 확인 전이라 지금 사이트 문장(11/18 원장 '그대로 두기')을 부호 규칙대로 마침표 없이 둔다
+# 아랫줄은 학원 메시지 기준 4번 증거 한 줄 (원장 12/14 09:37 "그냥 맨날 쓰는 거 일단 넣자. 7년 연속 뭐시기 그거").
+# 아랫줄이 증거라서 폰의 증거 줄은 빼고, PC 아래 띠는 대회 로고만 둔다
 HERO_H = '코딩으로 특별해지고 싶은<br>학생을 찾습니다'
-HERO_SUB = '로봇코딩부터 파이썬·C언어, 입시 준비까지<br>하나의 과정으로 이어집니다'
+HERO_SUB = '7년 연속 전국대회 수상, 세계대회 진출 10회'
 # 시안: PC는 NAS 수업 영상에서 뽑은 장면 4장(로봇팔·로봇팔 만들기·주행·코드)을 천천히 바꿔 보여 준다. NAS 원본으로 가로 영상을 만들면 video로 바꾼다
 # 폰은 당근 랜딩(start.html) 세로 영상 둘(드로잉 봇·자율주행 로봇)을 이은 것
 HERO_ALT = '스타랩 수업 장면: 학생이 만든 로봇팔, 로봇팔 조립, 로봇 주행, 노트북으로 코드 짜기'
@@ -1049,12 +1046,10 @@ def home():
     <p class="eye">스타랩코딩학원 광진점</p>
     {h1w(HERO_H)}
     <p class="sub">{HERO_SUB}</p>
-    <p class="vh-pl"><i aria-hidden="true"></i>7년 연속 전국대회 수상, 세계대회 진출 10회</p>
     {btns(pill('샘플클래스 신청 <span class="ar" aria-hidden="true">→</span>', '#sample'), go('커리큘럼 보기', '#curriculum'))}
   </div></div>
 </section>
 <section class="vh-proof"><div class="cols">
-  <p class="vp-t">7년 연속 전국대회 수상<span>세계대회 진출 10회</span></p>
   <div class="logos" id="logos" aria-label="출전·수상 대회">{logos}</div><script>window.LOGO_POOL={json.dumps(items)};</script>
 </div></section>
 <div class="mbar"><a class="call" href="tel:024441854">{phone}전화</a><a class="pill" href="#sample">샘플클래스 신청</a></div>
