@@ -678,6 +678,56 @@ input,select,textarea,button{font:inherit;color:inherit}
   .brand b{font-size:14px}
 }
 @media (max-width:380px){.brand b{display:none}}
+/* 첫 화면 A안 (2026-12-14 원장 결정): 화면 가득 수업 장면, 글은 왼쪽 아래, 메뉴는 장면 위에 겹침 */
+.top{transition:background .25s ease,color .25s ease}
+body.vh .top:not(.solid){background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff}
+body.vh .top:not(.solid) .nav a:hover,body.vh .top:not(.solid) .tel:hover{background:rgba(255,255,255,.14)}
+body.vh .top:not(.solid) .nav a.bc{color:var(--oh)}
+body.vh .top:not(.solid) .nav a[aria-current]::after{background:#fff}
+body.vh .top:not(.solid) .menu svg{stroke:#fff}
+.vhero{position:relative;margin-top:-56px;height:max(560px,calc(100svh - 156px));padding:0;background:#2A2A2D;color:#fff;overflow:hidden}
+.vh-media,.vh-pc,.vh-shade{position:absolute;inset:0}
+.vh-pc img,.vh-m{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+.vh-pc img{object-position:65% 50%;opacity:0;animation:vhFade 20s linear infinite backwards;animation-delay:calc(var(--n) * 5s - 1s)}
+@keyframes vhFade{0%{opacity:0;transform:scale(1.06)}5%{opacity:1}25%{opacity:1}30%{opacity:0;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+.vh-m{display:none}
+.vh-shade{background:linear-gradient(180deg,rgba(14,14,16,.55),rgba(14,14,16,0) 140px),linear-gradient(90deg,rgba(14,14,16,.82) 0%,rgba(14,14,16,.6) 38%,rgba(14,14,16,.12) 68%,rgba(14,14,16,0) 100%)}
+.vhero .cols{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:0 clamp(20px,5.5vw,80px) 64px}
+.vh-t{max-width:900px;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.vh-t .eye{color:var(--oh);font-size:17px;font-weight:700}
+.vhero .h1{font-size:clamp(2.1rem,3.9vw,3.6rem);font-weight:800;line-height:1.22;letter-spacing:-.025em;color:#fff}
+.vh-t .sub{color:rgba(255,255,255,.9);font-size:19px;line-height:1.55;max-width:none}
+.vh-pl{display:none}
+.vh-t .btns{justify-content:flex-start;gap:12px;margin-top:14px}
+.vh-t .pill{height:54px;padding:0 26px;font-size:17px;font-weight:700}
+.vh-t .pill.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7)}
+.vh-t .pill.ghost:hover{background:rgba(255,255,255,.12)}
+.vh-proof{padding:0;border-top:1px solid #ECEAE7}
+.vh-proof .cols{display:flex;align-items:center;gap:48px;min-height:112px;padding-inline:clamp(20px,5.5vw,80px)}
+.vp-t{font-size:22px;line-height:1.35;font-weight:800;letter-spacing:-.01em;flex:none}.vp-t span{display:block;color:var(--oi)}
+.vh-proof .logos{flex:1 1 auto;margin:0;min-width:0}.vh-proof .logos .slot{height:112px}.vh-proof .logos img{transform:scale(.85)}
+.mbar{display:none}
+@media (max-width:700px){
+  .vhero{height:max(520px,calc(100svh - 112px))}
+  .vh-pc{display:none}.vh-m{display:block;object-position:50% 30%}
+  .vh-shade{background:linear-gradient(180deg,rgba(14,14,16,.6),rgba(14,14,16,0) 110px),linear-gradient(180deg,rgba(14,14,16,0) 38%,rgba(14,14,16,.72) 62%,rgba(14,14,16,.9) 100%)}
+  .vhero .cols{padding:0 24px 24px}
+  .vh-t{gap:12px}.vh-t .eye{font-size:14px}
+  .vhero .h1{font-size:30px;line-height:1.3}
+  .vh-t .sub{font-size:15px}
+  .vh-pl{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px;line-height:1.4;font-weight:700}
+  .vh-pl i{width:6px;height:6px;border-radius:3px;background:var(--o);flex:none}
+  .vh-t .btns{margin-top:2px}.vh-t .btns .pill:not(.ghost){display:none}
+  .vh-t .pill.ghost{height:44px;padding:0;box-shadow:none;font-size:15px}
+  .vh-proof .cols{flex-direction:column;align-items:stretch;gap:0;min-height:0;padding-block:8px}
+  .vp-t{display:none}.vh-proof .logos .slot{height:76px}
+  .mbar{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:45;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #ECEAE7}
+  .mbar a{height:48px;border-radius:48px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:700}
+  .mbar .call{box-shadow:inset 0 0 0 1.5px #D9D6D2;color:var(--ink)}
+  .mbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  body.vh footer{padding-bottom:84px}
+}
+@media (prefers-reduced-motion:reduce){.vh-pc img{animation:none}.vh-pc img:first-child{opacity:1}}
 /* 부트캠프 안내 띠·메뉴·팝업 (2026-12-08 원장 "1,3번 같이 들어간다") */
 .bcbar{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;background:var(--ink);color:#fff;font-size:15px;line-height:1.4;padding:11px 20px;text-align:center}
 .bcbar b{font-weight:700}.bcbar .d{opacity:.85}.bcbar .go{color:var(--o);font-weight:700}.bcbar .s{display:none}
@@ -768,13 +818,20 @@ input,select,textarea,button{font:inherit;color:inherit}
       if (a.dataset.nav === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     cur = name; arm(views[name]); document.title = name === START ? T0 : views[name].dataset.title;
+    document.body.classList.toggle('vh', !!views[name].querySelector('.vhero')); solid();
     return true;
   }
+  /* 첫 화면 A안: 맨 위에서는 메뉴가 장면 위에 투명하게 겹치고, 내리거나 메뉴를 열면 흰 바탕 */
+  var topEl = document.querySelector('.top');
+  function solid(){ if (topEl) topEl.classList.toggle('solid', window.scrollY > 8 || document.body.classList.contains('menu-open')); }
+  window.addEventListener('scroll', solid, { passive: true });
+  var vm = document.querySelector('.vh-m');
+  if (vm && window.matchMedia && matchMedia('(max-width: 700px)').matches) { vm.src = vm.dataset.src; vm.setAttribute('autoplay', ''); if (!reduce) { var pr = vm.play(); if (pr && pr.catch) pr.catch(function(){}); } }
   function route(){
     var h = decodeURIComponent(location.hash.slice(1)) || START, name = h, target = null;
     if (!views[h]) { var el = document.getElementById(h); if (el && el.closest('.view')) { name = el.closest('.view').dataset.view; target = el; } else name = START; }
     var changed = show(name);
-    document.body.classList.remove('menu-open');
+    document.body.classList.remove('menu-open'); solid();
     requestAnimationFrame(function(){
       if (target) window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 72, behavior: changed ? 'auto' : 'smooth' });
       else window.scrollTo(0, 0);
@@ -886,7 +943,7 @@ input,select,textarea,button{font:inherit;color:inherit}
   }
   /* 작은 화면 메뉴 */
   document.querySelector('.menu').addEventListener('click', function(){
-    var o = document.body.classList.toggle('menu-open'); this.setAttribute('aria-expanded', o ? 'true' : 'false');
+    var o = document.body.classList.toggle('menu-open'); this.setAttribute('aria-expanded', o ? 'true' : 'false'); solid();
   });
 
   /* 대회 로고: 보이는 칸보다 많으면 2초마다 한 칸씩 1초 동안 교체 (사나 첫 화면 값) */

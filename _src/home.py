@@ -710,6 +710,56 @@ input,select,textarea,button{font:inherit;color:inherit}
   .brand b{font-size:14px}
 }
 @media (max-width:380px){.brand b{display:none}}
+/* 첫 화면 A안 (2026-12-14 원장 결정): 화면 가득 수업 장면, 글은 왼쪽 아래, 메뉴는 장면 위에 겹침 */
+.top{transition:background .25s ease,color .25s ease}
+body.vh .top:not(.solid){background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff}
+body.vh .top:not(.solid) .nav a:hover,body.vh .top:not(.solid) .tel:hover{background:rgba(255,255,255,.14)}
+body.vh .top:not(.solid) .nav a.bc{color:var(--oh)}
+body.vh .top:not(.solid) .nav a[aria-current]::after{background:#fff}
+body.vh .top:not(.solid) .menu svg{stroke:#fff}
+.vhero{position:relative;margin-top:-56px;height:max(560px,calc(100svh - 156px));padding:0;background:#2A2A2D;color:#fff;overflow:hidden}
+.vh-media,.vh-pc,.vh-shade{position:absolute;inset:0}
+.vh-pc img,.vh-m{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+.vh-pc img{object-position:65% 50%;opacity:0;animation:vhFade 20s linear infinite backwards;animation-delay:calc(var(--n) * 5s - 1s)}
+@keyframes vhFade{0%{opacity:0;transform:scale(1.06)}5%{opacity:1}25%{opacity:1}30%{opacity:0;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+.vh-m{display:none}
+.vh-shade{background:linear-gradient(180deg,rgba(14,14,16,.55),rgba(14,14,16,0) 140px),linear-gradient(90deg,rgba(14,14,16,.82) 0%,rgba(14,14,16,.6) 38%,rgba(14,14,16,.12) 68%,rgba(14,14,16,0) 100%)}
+.vhero .cols{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:0 clamp(20px,5.5vw,80px) 64px}
+.vh-t{max-width:900px;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.vh-t .eye{color:var(--oh);font-size:17px;font-weight:700}
+.vhero .h1{font-size:clamp(2.1rem,3.9vw,3.6rem);font-weight:800;line-height:1.22;letter-spacing:-.025em;color:#fff}
+.vh-t .sub{color:rgba(255,255,255,.9);font-size:19px;line-height:1.55;max-width:none}
+.vh-pl{display:none}
+.vh-t .btns{justify-content:flex-start;gap:12px;margin-top:14px}
+.vh-t .pill{height:54px;padding:0 26px;font-size:17px;font-weight:700}
+.vh-t .pill.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7)}
+.vh-t .pill.ghost:hover{background:rgba(255,255,255,.12)}
+.vh-proof{padding:0;border-top:1px solid #ECEAE7}
+.vh-proof .cols{display:flex;align-items:center;gap:48px;min-height:112px;padding-inline:clamp(20px,5.5vw,80px)}
+.vp-t{font-size:22px;line-height:1.35;font-weight:800;letter-spacing:-.01em;flex:none}.vp-t span{display:block;color:var(--oi)}
+.vh-proof .logos{flex:1 1 auto;margin:0;min-width:0}.vh-proof .logos .slot{height:112px}.vh-proof .logos img{transform:scale(.85)}
+.mbar{display:none}
+@media (max-width:700px){
+  .vhero{height:max(520px,calc(100svh - 112px))}
+  .vh-pc{display:none}.vh-m{display:block;object-position:50% 30%}
+  .vh-shade{background:linear-gradient(180deg,rgba(14,14,16,.6),rgba(14,14,16,0) 110px),linear-gradient(180deg,rgba(14,14,16,0) 38%,rgba(14,14,16,.72) 62%,rgba(14,14,16,.9) 100%)}
+  .vhero .cols{padding:0 24px 24px}
+  .vh-t{gap:12px}.vh-t .eye{font-size:14px}
+  .vhero .h1{font-size:30px;line-height:1.3}
+  .vh-t .sub{font-size:15px}
+  .vh-pl{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px;line-height:1.4;font-weight:700}
+  .vh-pl i{width:6px;height:6px;border-radius:3px;background:var(--o);flex:none}
+  .vh-t .btns{margin-top:2px}.vh-t .btns .pill:not(.ghost){display:none}
+  .vh-t .pill.ghost{height:44px;padding:0;box-shadow:none;font-size:15px}
+  .vh-proof .cols{flex-direction:column;align-items:stretch;gap:0;min-height:0;padding-block:8px}
+  .vp-t{display:none}.vh-proof .logos .slot{height:76px}
+  .mbar{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:45;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #ECEAE7}
+  .mbar a{height:48px;border-radius:48px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:700}
+  .mbar .call{box-shadow:inset 0 0 0 1.5px #D9D6D2;color:var(--ink)}
+  .mbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  body.vh footer{padding-bottom:84px}
+}
+@media (prefers-reduced-motion:reduce){.vh-pc img{animation:none}.vh-pc img:first-child{opacity:1}}
 /* 부트캠프 안내 띠·메뉴·팝업 (2026-12-08 원장 "1,3번 같이 들어간다") */
 .bcbar{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;background:var(--ink);color:#fff;font-size:15px;line-height:1.4;padding:11px 20px;text-align:center}
 .bcbar b{font-weight:700}.bcbar .d{opacity:.85}.bcbar .go{color:var(--o);font-weight:700}.bcbar .s{display:none}
@@ -789,13 +839,20 @@ JS = r'''
       if (a.dataset.nav === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     cur = name; arm(views[name]); document.title = name === START ? T0 : views[name].dataset.title;
+    document.body.classList.toggle('vh', !!views[name].querySelector('.vhero')); solid();
     return true;
   }
+  /* 첫 화면 A안: 맨 위에서는 메뉴가 장면 위에 투명하게 겹치고, 내리거나 메뉴를 열면 흰 바탕 */
+  var topEl = document.querySelector('.top');
+  function solid(){ if (topEl) topEl.classList.toggle('solid', window.scrollY > 8 || document.body.classList.contains('menu-open')); }
+  window.addEventListener('scroll', solid, { passive: true });
+  var vm = document.querySelector('.vh-m');
+  if (vm && window.matchMedia && matchMedia('(max-width: 700px)').matches) { vm.src = vm.dataset.src; vm.setAttribute('autoplay', ''); if (!reduce) { var pr = vm.play(); if (pr && pr.catch) pr.catch(function(){}); } }
   function route(){
     var h = decodeURIComponent(location.hash.slice(1)) || START, name = h, target = null;
     if (!views[h]) { var el = document.getElementById(h); if (el && el.closest('.view')) { name = el.closest('.view').dataset.view; target = el; } else name = START; }
     var changed = show(name);
-    document.body.classList.remove('menu-open');
+    document.body.classList.remove('menu-open'); solid();
     requestAnimationFrame(function(){
       if (target) window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 72, behavior: changed ? 'auto' : 'smooth' });
       else window.scrollTo(0, 0);
@@ -907,7 +964,7 @@ JS = r'''
   }
   /* 작은 화면 메뉴 */
   document.querySelector('.menu').addEventListener('click', function(){
-    var o = document.body.classList.toggle('menu-open'); this.setAttribute('aria-expanded', o ? 'true' : 'false');
+    var o = document.body.classList.toggle('menu-open'); this.setAttribute('aria-expanded', o ? 'true' : 'false'); solid();
   });
 
   /* 대회 로고: 보이는 칸보다 많으면 2초마다 한 칸씩 1초 동안 교체 (사나 첫 화면 값) */
@@ -955,6 +1012,15 @@ def photo_card(img_key, fallback, eye, title, sub, more_text, more_href, pos='ce
     return (f'<div class="proof{" r" if side else ""} appear"{bg}><div class="pt"><p class="eye">{eye}</p><h3>{title}</h3>'
             f'<p class="cap">{sub}</p>{btns(SAMPLE, go(more_text, more_href, "white"))}</div></div>')
 
+# 첫 화면 (2026-12-14 원장 "A안으로 간다. 팝업 없이 띠와 메뉴로, 4번은 반영"): 화면 가득 수업 장면 위에 글, 메뉴는 그 위에 겹친다.
+# 폰은 아래 고정 띠(전화 | 샘플클래스 신청). 첫 방문 부트캠프 팝업은 없앴다(page()의 popup=False).
+# 제목 문장은 원장 확정 전: 12/14 나·라 다듬은 안 가운데 Claude 추천 '섞기'(제목 라-1, 아랫줄 나-1)로 시안을 만든다. 정해지면 HERO_H·HERO_SUB만 바꾼다
+HERO_H = '로봇이 멈추면<br>이유는 학생이 찾습니다'
+HERO_SUB = '코딩으로 특별해지고 싶은 학생을 기다립니다'
+# 시안: PC는 NAS 수업 영상에서 뽑은 장면 4장(로봇팔·로봇팔 만들기·주행·코드)을 천천히 바꿔 보여 준다. NAS 원본으로 가로 영상을 만들면 video로 바꾼다
+# 폰은 당근 랜딩(start.html) 세로 영상 둘(드로잉 봇·자율주행 로봇)을 이은 것
+HERO_ALT = '스타랩 수업 장면: 학생이 만든 로봇팔, 로봇팔 조립, 로봇 주행, 노트북으로 코드 짜기'
+
 def home():
     items = [f'<img src="{LG["koi"]}" alt="정보올림피아드" style="height:46px">',
              f'<img src="{LG["fll"]}" alt="FIRST LEGO League" style="height:36px">',
@@ -970,22 +1036,27 @@ def home():
     logos = ''.join(f'<div class="slot">{t}</div>' for t in items[:6])
     five = ''.join(f'<div class="f{k+1}" style="background:var(--s{k+1})"><i>{e}</i><b>{a}</b><span>{d}</span></div>' for k, (a, e, d) in enumerate(FIVE))
     play = '<span class="play"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span>'
-    # 히어로 영상: 우리 NAS 영상 + 펙셀스(무료 라이선스) 영상을 펙셀스 색감으로 맞춰 이어 붙인 것 (2026-10-03)
-    video = ('<video class="hero-video" autoplay muted loop playsinline preload="auto" poster="img/d/hero-poster.jpg" '
-             'aria-label="유치부 코딩 로봇부터 아두이노와 대회까지 이어지는 수업 장면">'
-             '<source src="img/d/hero-720.mp4" type="video/mp4" media="(max-width: 700px)"><source src="img/d/hero.mp4" type="video/mp4"></video>')
+    pc = ''.join(f'<img src="img/d/hero-s{n + 1}.jpg" alt="" style="--n:{n}" loading="lazy" decoding="async">' for n in range(4))
+    phone = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>'
     return f'''
 <div class="view" data-view="home" data-title="스타랩코딩학원 광진점">
-<section class="hero"><div class="cols">
-  <div class="head">
+<section class="vhero" aria-label="첫 화면">
+  <div class="vh-media" role="img" aria-label="{HERO_ALT}"><div class="vh-pc">{pc}</div>
+    <video class="vh-m" muted loop playsinline preload="none" poster="img/d/hero-m.jpg" data-src="img/d/hero-m.mp4"></video></div>
+  <div class="vh-shade" aria-hidden="true"></div>
+  <div class="cols"><div class="vh-t">
     <p class="eye">스타랩코딩학원 광진점</p>
-    {h1w('<em>피지컬</em> <em>AI</em> <em>시대</em><br>준비는 지금부터입니다')}
-    <p class="sub">로봇코딩부터 파이썬·C언어, 입시 준비까지<br>하나의 과정으로 이어집니다.</p>
-    {btns(SAMPLE, go('커리큘럼 보기', '#curriculum'))}
-  </div>
-  <div class="hero-media appear">{video}</div>
+    {h1w(HERO_H)}
+    <p class="sub">{HERO_SUB}</p>
+    <p class="vh-pl"><i aria-hidden="true"></i>7년 연속 전국대회 수상, 세계대회 진출 10회</p>
+    {btns(pill('샘플클래스 신청 <span class="ar" aria-hidden="true">→</span>', '#sample'), go('커리큘럼 보기', '#curriculum'))}
+  </div></div>
+</section>
+<section class="vh-proof"><div class="cols">
+  <p class="vp-t">7년 연속 전국대회 수상<span>세계대회 진출 10회</span></p>
   <div class="logos" id="logos" aria-label="출전·수상 대회">{logos}</div><script>window.LOGO_POOL={json.dumps(items)};</script>
 </div></section>
+<div class="mbar"><a class="call" href="tel:024441854">{phone}전화</a><a class="pill" href="#sample">샘플클래스 신청</a></div>
 
 <section class="sand prod"><div class="cols">
   {head('커리큘럼', '유치부터 대입까지<br>끊김 없는 로드맵', '600차시에 달하는 빈틈없는 커리큘럼으로<br>언제 오더라도 수준에 맞는 반에서 소수정예로 시작합니다.', btns(SAMPLE, go('커리큘럼 보기', '#curriculum')))}
@@ -1367,7 +1438,7 @@ def one_h1(doc):
     return re.sub(r'<h1 class="h1">(.*?)</h1>', f, doc, flags=re.S)
 
 def page(HEAD, ENDPOINT):
-    return one_h1(shell(HEAD, ENDPOINT, '\n'.join([home(), curriculum(), record(), stories(), sample()]), popup=True))
+    return one_h1(shell(HEAD, ENDPOINT, '\n'.join([home(), curriculum(), record(), stories(), sample()]), popup=False))  # 첫 방문 팝업은 12/14 원장 결정으로 없앰
 
 def relink(doc, home_url, asset):
     """첫 페이지 밖 문서: 이 문서에 없는 칸(#curriculum 등)으로 가는 링크는 첫 페이지로, 사진 경로는 asset 기준으로"""
