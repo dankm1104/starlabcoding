@@ -781,14 +781,19 @@ window.SL_REF=v||(m?m[1]:'')})();'''
 # 한 번의 방문 기록 = 주소 꼬리표(utm_source 등)가 있으면 그것, 없으면 직전 사이트 주소, 둘 다 없으면 앱 표시(카카오톡 등)나 '모름'.
 # 사이트 안 안내 링크는 utm 대신 ?via=값 을 단다(2026-12-08, 부트캠프 띠·메뉴·팝업). GA 유입을 바꾸지 않고 l만 '꼬리표 homepage/값/페이지'로 남긴다(f는 그대로).
 # f = 처음 들어온 길, l = 마지막으로 들어온 길. 꼬리표·직전 사이트가 있는 방문만 l을 덮는다(주소를 직접 쳐서 다시 온 방문은 앞의 길을 지우지 않는다). 90일 지나면 버린다.
+# 네이버 검색광고 검색어(2026-12-15 원장 "해봐", 광고 '추적 기능 > 자동 추적 URL 파라미터'): 주소의 n_query(실제 친 검색어)는 q, n_keyword(등록 키워드)는 k로 같이 적는다.
+# utm 꼬리표 없이 n_ 값만 와도 네이버 광고(s=naver, m=searchad)로 남긴다. 한글이 UTF-8이 아니면(EUC-KR) 그 글자로 풀어 본다.
+# 광고 주소에 #sample이 있어 값이 # 뒤에 붙어 와도(#sample&n_media=…) 읽고, 화면 전환이 깨지지 않게 # 뒤를 #sample로 되돌린다.
 SRC_JS = r"""(function(){var k='sl_src',now=Date.now(),o={},t=null,q=location.search;
-function g(n){var m=new RegExp('[?&]'+n+'=([^&#]*)').exec(q);if(!m)return'';try{return decodeURIComponent(m[1].replace(/\+/g,' ')).slice(0,60)}catch(e){return m[1].slice(0,60)}}
-try{var s=g('utm_source'),h='',own=false,u=navigator.userAgent||'';
+function g(n){var m=new RegExp('[?&]'+n+'=([^&#]*)').exec(q);if(!m)return'';var r=m[1].replace(/\+/g,' ');try{return decodeURIComponent(r).slice(0,60)}catch(e){try{for(var y=[],i=0;i<r.length;i++)if(r[i]=='%'){y.push(parseInt(r.substr(i+1,2),16));i+=2}else y.push(r.charCodeAt(i)&255);return new TextDecoder('euc-kr').decode(new Uint8Array(y)).slice(0,60)}catch(e2){return r.slice(0,60)}}}
+var hs=location.hash,hi=hs.search(/[?&](n_|utm_)/);if(hi>0){q+='&'+hs.slice(hi+1);try{history.replaceState(null,'',location.pathname+location.search+hs.slice(0,hi))}catch(e){}}
+try{var s=g('utm_source'),h='',own=false,u=navigator.userAgent||'',nq=g('n_query'),nk=g('n_keyword');
+var na=!s&&!!(nq||nk||g('n_media'));if(na)s='naver';
 try{h=document.referrer?new URL(document.referrer).hostname.slice(0,60):''}catch(e){}
 if(/(^|\.)starlabcoding\.co\.kr$/.test(h)){h='';own=true}
 var a=/KAKAOTALK/i.test(u)?'kakaotalk':/NAVER\(inapp/i.test(u)?'naver':/DaumApps/i.test(u)?'daum':/Instagram/i.test(u)?'instagram':/FBAN|FBAV/i.test(u)?'facebook':/daangn|karrot/i.test(u)?'daangn':'';
 var v=g('via');
-if(s)t={s:s,m:g('utm_medium'),c:g('utm_campaign'),n:g('utm_content')};else if(/^[a-z]{2,12}$/.test(v))t={s:'homepage',m:v,c:location.pathname.replace(/^\/|\.html$/g,'').slice(0,30)};else if(h)t={h:h};
+if(s){t={s:s,m:g('utm_medium')||(na?'searchad':''),c:g('utm_campaign'),n:g('utm_content')};if(nq)t.q=nq;if(nk)t.k=nk}else if(/^[a-z]{2,12}$/.test(v))t={s:'homepage',m:v,c:location.pathname.replace(/^\/|\.html$/g,'').slice(0,30)};else if(h)t={h:h};
 try{o=JSON.parse(localStorage.getItem(k)||'null')||{}}catch(e){o={}}
 if(o.f&&now-o.f.t>7776e6)o={};
 if(!t&&!o.l&&!own)t=a?{a:a}:{d:1};

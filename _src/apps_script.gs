@@ -148,6 +148,10 @@ function touch(t) {
     const tag = [s, tidy(t.m), tidy(t.c), tidy(t.n)].filter(String).join('/');
     const known = { 'daangn': '당근 광고', 'naver_blog': '네이버 블로그 버튼', 'chatgpt': '챗GPT 광고', 'chatgpt.com': '챗GPT' }[s.toLowerCase()];
     label = known ? known + ' [' + tag + ']' : '꼬리표 ' + tag;
+    // 네이버 검색광고 자동 추적(2026-12-15 원장 "해봐"): q = 실제 친 검색어(n_query), k = 등록 키워드(n_keyword)
+    const q = tidy(t.q), k = tidy(t.k);
+    if (q) label += " 검색어 '" + q + "'";
+    if (k && k !== q) label += ' (키워드 ' + k + ')';
   } else if (h) {
     label = site(h);
   } else if (a) {

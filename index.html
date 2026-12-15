@@ -214,13 +214,15 @@ try{if(m)localStorage.setItem(k,JSON.stringify({v:m[1],t:now}));var o=JSON.parse
 if(o&&o.v&&now-o.t<12096e5)v=o.v;else localStorage.removeItem(k)}catch(e){}
 window.SL_REF=v||(m?m[1]:'')})();</script>
 <script>(function(){var k='sl_src',now=Date.now(),o={},t=null,q=location.search;
-function g(n){var m=new RegExp('[?&]'+n+'=([^&#]*)').exec(q);if(!m)return'';try{return decodeURIComponent(m[1].replace(/\+/g,' ')).slice(0,60)}catch(e){return m[1].slice(0,60)}}
-try{var s=g('utm_source'),h='',own=false,u=navigator.userAgent||'';
+function g(n){var m=new RegExp('[?&]'+n+'=([^&#]*)').exec(q);if(!m)return'';var r=m[1].replace(/\+/g,' ');try{return decodeURIComponent(r).slice(0,60)}catch(e){try{for(var y=[],i=0;i<r.length;i++)if(r[i]=='%'){y.push(parseInt(r.substr(i+1,2),16));i+=2}else y.push(r.charCodeAt(i)&255);return new TextDecoder('euc-kr').decode(new Uint8Array(y)).slice(0,60)}catch(e2){return r.slice(0,60)}}}
+var hs=location.hash,hi=hs.search(/[?&](n_|utm_)/);if(hi>0){q+='&'+hs.slice(hi+1);try{history.replaceState(null,'',location.pathname+location.search+hs.slice(0,hi))}catch(e){}}
+try{var s=g('utm_source'),h='',own=false,u=navigator.userAgent||'',nq=g('n_query'),nk=g('n_keyword');
+var na=!s&&!!(nq||nk||g('n_media'));if(na)s='naver';
 try{h=document.referrer?new URL(document.referrer).hostname.slice(0,60):''}catch(e){}
 if(/(^|\.)starlabcoding\.co\.kr$/.test(h)){h='';own=true}
 var a=/KAKAOTALK/i.test(u)?'kakaotalk':/NAVER\(inapp/i.test(u)?'naver':/DaumApps/i.test(u)?'daum':/Instagram/i.test(u)?'instagram':/FBAN|FBAV/i.test(u)?'facebook':/daangn|karrot/i.test(u)?'daangn':'';
 var v=g('via');
-if(s)t={s:s,m:g('utm_medium'),c:g('utm_campaign'),n:g('utm_content')};else if(/^[a-z]{2,12}$/.test(v))t={s:'homepage',m:v,c:location.pathname.replace(/^\/|\.html$/g,'').slice(0,30)};else if(h)t={h:h};
+if(s){t={s:s,m:g('utm_medium')||(na?'searchad':''),c:g('utm_campaign'),n:g('utm_content')};if(nq)t.q=nq;if(nk)t.k=nk}else if(/^[a-z]{2,12}$/.test(v))t={s:'homepage',m:v,c:location.pathname.replace(/^\/|\.html$/g,'').slice(0,30)};else if(h)t={h:h};
 try{o=JSON.parse(localStorage.getItem(k)||'null')||{}}catch(e){o={}}
 if(o.f&&now-o.f.t>7776e6)o={};
 if(!t&&!o.l&&!own)t=a?{a:a}:{d:1};
