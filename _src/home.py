@@ -719,10 +719,9 @@ body.vh .top:not(.solid) .nav a[aria-current]::after{background:#fff}
 body.vh .top:not(.solid) .menu svg{stroke:#fff}
 .vhero{position:relative;margin-top:-56px;height:max(560px,calc(100svh - 156px));padding:0;background:#2A2A2D;color:#fff;overflow:hidden}
 .vh-media,.vh-pc,.vh-shade{position:absolute;inset:0}
-.vh-pc img,.vh-m{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
-.vh-pc img{object-position:65% 50%;opacity:0;animation:vhFade 20s linear infinite backwards;animation-delay:calc(var(--n) * 5s - 1s)}
-@keyframes vhFade{0%{opacity:0;transform:scale(1.06)}5%{opacity:1}25%{opacity:1}30%{opacity:0;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
-.vh-m{display:none}
+.vh-pc,.vh-m{width:100%;height:100%;max-width:none;object-fit:cover}
+.vh-pc{object-position:65% 50%}
+.vh-m{position:absolute;inset:0;display:none}
 .vh-shade{background:linear-gradient(180deg,rgba(14,14,16,.55),rgba(14,14,16,0) 140px),linear-gradient(90deg,rgba(14,14,16,.82) 0%,rgba(14,14,16,.6) 38%,rgba(14,14,16,.12) 68%,rgba(14,14,16,0) 100%)}
 .vhero .cols{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:0 clamp(20px,5.5vw,80px) 64px}
 .vh-t{max-width:900px;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
@@ -755,7 +754,6 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
   .mbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   body.vh footer{padding-bottom:84px}
 }
-@media (prefers-reduced-motion:reduce){.vh-pc img{animation:none}.vh-pc img:first-child{opacity:1}}
 /* 부트캠프 안내 띠·메뉴·팝업 (2026-12-08 원장 "1,3번 같이 들어간다") */
 .bcbar{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;background:var(--ink);color:#fff;font-size:15px;line-height:1.4;padding:11px 20px;text-align:center}
 .bcbar b{font-weight:700}.bcbar .d{opacity:.85}.bcbar .go{color:var(--o);font-weight:700}.bcbar .s{display:none}
@@ -843,7 +841,11 @@ JS = r'''
   function solid(){ if (topEl) topEl.classList.toggle('solid', window.scrollY > 8 || document.body.classList.contains('menu-open')); }
   window.addEventListener('scroll', solid, { passive: true });
   var vm = document.querySelector('.vh-m');
-  if (vm && window.matchMedia && matchMedia('(max-width: 700px)').matches) { vm.src = vm.dataset.src; vm.setAttribute('autoplay', ''); if (!reduce) { var pr = vm.play(); if (pr && pr.catch) pr.catch(function(){}); } }
+  var vp = document.querySelector('.vh-pc'), narrow = window.matchMedia && matchMedia('(max-width: 700px)').matches;
+  /* 폰은 세로 영상, PC는 가로 영상. 화면 픽셀이 1600을 넘으면 1080p, 아니면 720p. 움직임 줄이기 설정이면 첫 장면만 */
+  function vplay(v, src){ if (!v || reduce) return; v.src = src; v.setAttribute('autoplay', ''); var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); }
+  if (narrow) vplay(vm, vm && vm.dataset.src);
+  else if (vp) vplay(vp, window.innerWidth * (window.devicePixelRatio || 1) > 1600 ? vp.dataset.src : vp.dataset.src720);
   function route(){
     var h = decodeURIComponent(location.hash.slice(1)) || START, name = h, target = null;
     if (!views[h]) { var el = document.getElementById(h); if (el && el.closest('.view')) { name = el.closest('.view').dataset.view; target = el; } else name = START; }
@@ -1034,12 +1036,11 @@ def home():
     logos = ''.join(f'<div class="slot">{t}</div>' for t in items[:6])
     five = ''.join(f'<div class="f{k+1}" style="background:var(--s{k+1})"><i>{e}</i><b>{a}</b><span>{d}</span></div>' for k, (a, e, d) in enumerate(FIVE))
     play = '<span class="play"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span>'
-    pc = ''.join(f'<img src="img/d/hero-s{n + 1}.jpg" alt="" style="--n:{n}" loading="lazy" decoding="async">' for n in range(4))
     phone = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>'
     return f'''
 <div class="view" data-view="home" data-title="스타랩코딩학원 광진점">
 <section class="vhero" aria-label="첫 화면">
-  <div class="vh-media" role="img" aria-label="{HERO_ALT}"><div class="vh-pc">{pc}</div>
+  <div class="vh-media" role="img" aria-label="{HERO_ALT}"><video class="vh-pc" muted loop playsinline preload="none" poster="img/d/hero-pc.jpg" data-src="img/d/hero-pc.mp4" data-src720="img/d/hero-pc-720.mp4"></video>
     <video class="vh-m" muted loop playsinline preload="none" poster="img/d/hero-m.jpg" data-src="img/d/hero-m.mp4"></video></div>
   <div class="vh-shade" aria-hidden="true"></div>
   <div class="cols"><div class="vh-t">
