@@ -1322,7 +1322,7 @@ def sample():
 BOOT_HOW = ['네이버 블로그', '네이버 검색', '당근', '지인 소개', '학원 간판', '맘카페', '인스타그램', '기타']
 
 def bootcamp():
-    grades = ''.join(f'<option>{g}</option>' for g in ['초2', '초3', '초4', '초5'])
+    grades = ''.join(f'<option>{g}</option>' for g in ['초3', '초4', '초5'])
     how = '<div class="tg">' + ''.join(f'<label class="t"><input type="checkbox" name="how" value="{v}"><span>{v}</span></label>' for v in BOOT_HOW) + '</div>'
     form = f'''<form class="af" id="bootForm" novalidate>
       <label class="fd"><span class="fl">학생 이름<em>필수</em></span><input type="text" name="name" maxlength="30" autocomplete="off" required></label>
@@ -1347,7 +1347,7 @@ def bootcamp():
     </form>
     <div class="done" id="bootDone" hidden><span class="dk" aria-hidden="true">✓</span><h3>신청이 접수되었습니다</h3><p>확인 후 남겨 주신 번호로 연락드립니다.<br>급하시면 02-444-1854로 전화 주세요.</p>{go('첫 페이지로', '#home')}</div>'''
     aside = '''<aside class="aside"><h3>초등 로봇 부트캠프</h3>
-      <dl class="ad"><dt>대상</dt><dd>초등 2~5학년 (2026학년도 기준)<small>로봇코딩이 처음이거나 기초가 부족한 학생</small></dd>
+      <dl class="ad"><dt>대상</dt><dd>초등 3~5학년 (2026학년도 기준)<small>로봇코딩이 처음이거나 기초가 부족한 학생</small></dd>
       <dt>일정</dt><dd>1월 5일(화)부터<small>겨울방학 화·수 오전 10:00 ~ 12:00, 8회</small></dd>
       <dt>인원</dt><dd>한 반 최대 4명<small>선착순</small></dd>
       <dt>교구</dt><dd>레고 스파이크 프라임<small>학원에서 준비합니다</small></dd></dl>
@@ -1364,8 +1364,8 @@ def bootcamp():
 # 문구는 학원 메시지 기준 9절 ②와 당근 소식 제목. 링크는 ?via= 로 어디서 눌렀는지 남긴다(SRC_JS).
 # 팝업: 하루 한 번, 주소에 #칸(#sample 등)을 달고 들어오면 안 띄움, 포스터를 다 받은 뒤에 띄움. 포스터는 img/d/bootcamp-poster.jpg
 BC_POSTER = 'img/d/bootcamp-poster.jpg'
-BC_W, BC_H = 760, 1075  # 포스터 픽셀 크기(가로·세로). 팝업 크기를 이 비율로 잡는다. 원본은 보관함 겨울 포스터 v4 최종 A4 웹용(2480×3508)을 줄인 것
-BC_ALT = '광진구 스타랩 코딩학원 초등 로봇 부트캠프 포스터. 기초부터 정규반 편입까지, 스타랩 정규반 편입을 위한 겨울방학 집중과정. 초등 2~5학년, 한 반 최대 4명, 스파이크 프라임. 1월 5일(화) 개강, 화·수 오전 10~12시, 총 8회. 문의 02-444-1854'  # 포스터에 적힌 글
+BC_W, BC_H = 760, 1075  # 포스터 픽셀 크기(가로·세로). 팝업 크기를 이 비율로 잡는다. 원본은 보관함 겨울 포스터 v4 최종 A4 웹용(2480×3508)을 줄인 것. 2026-12-16 학년 칸을 초등 3~5학년으로 고침(원장 "3학년에서 5학년")
+BC_ALT = '광진구 스타랩 코딩학원 초등 로봇 부트캠프 포스터. 기초부터 정규반 편입까지, 스타랩 정규반 편입을 위한 겨울방학 집중과정. 초등 3~5학년, 한 반 최대 4명, 스파이크 프라임. 1월 5일(화) 개강, 화·수 오전 10~12시, 총 8회. 문의 02-444-1854'  # 포스터에 적힌 글
 BC_BAR = ('<a class="bcbar" href="/bootcamp.html?via=bar"><b class="l">기초부터 정규반 편입까지, 초등 로봇 부트캠프</b><b class="s">초등 로봇 부트캠프</b>'
           '<span class="d">겨울방학 1월 5일 개강</span><span class="go"><span class="l">자세히 보기</span><span class="s">자세히</span> →</span></a>\n')
 BC_POP = f'''<div class="bcpop" id="bcpop" hidden role="dialog" aria-modal="true" aria-label="초등 로봇 부트캠프 안내"><div class="bcard">
