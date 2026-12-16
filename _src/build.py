@@ -203,7 +203,7 @@ org = {
         {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "10:00", "closes": "17:00"},
         {"@type": "OpeningHoursSpecification", "dayOfWeek": "Sunday", "opens": "13:00", "closes": "17:00"},
     ],
-    "sameAs": ["https://blog.naver.com/starlab_gwangjin", "https://pf.kakao.com/_jixhQG", "https://place.map.kakao.com/1836797483"],
+    "sameAs": ["https://blog.naver.com/starlab_gwangjin", "https://pf.kakao.com/_jixhQG", "https://place.map.kakao.com/1836797483", "https://map.naver.com/p/entry/place/1851033882", "https://www.google.com/maps?cid=6081976291724688152"],
     "parentOrganization": {"@type": "Organization", "name": "스타랩코딩학원", "url": "https://star-lab.co.kr"},
     "knowsAbout": ["로봇코딩", "피지컬 AI", "AI 로보틱스", "파이썬", "C언어", "아두이노", "MCU", "임베디드", "머신러닝", "정보올림피아드", "로봇대회", "COS", "COS Pro"],
 }
@@ -239,7 +239,7 @@ def article(p):
       <div class="ask">
         <h2>어디서부터 시작할지 궁금하다면</h2>
         <p>학년과 코딩 경험을 알려 주시면 레벨테스트와 상담으로 시작 단계를 함께 정합니다. 전화문의 <span class="num">02-444-1854</span></p>
-        <div class="cta"><a class="btn" href="../sample.html">샘플클래스 신청</a><a class="btn ghost" href="http://pf.kakao.com/_jixhQG/chat">카카오톡 상담</a></div>
+        <div class="cta"><a class="btn" href="../sample.html">샘플클래스 신청</a><a class="btn ghost" href="https://pf.kakao.com/_jixhQG/chat">카카오톡 상담</a></div>
       </div>
     </article>
     <section class="article" style="padding-top:0" aria-label="다른 글">
