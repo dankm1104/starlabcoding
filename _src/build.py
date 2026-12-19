@@ -357,6 +357,9 @@ write(f"{OUT}/start.html", open("start.html", encoding="utf-8").read()
 REG_ENDPOINT = "https://script.google.com/macros/s/AKfycbxdMHel_wWxqdaETRVZYy4LJYrUm2f0g0LrxdnKkQMIT4QigdJTDvz_BfHx1CddBbU5/exec"
 write(f"{OUT}/register.html", open("register.html", encoding="utf-8").read().replace("__REG_ENDPOINT__", REG_ENDPOINT))
 
+# 영어 소개 한 쪽 (2026-12-19): AWS Activate 같은 해외 심사용. 회사·하는 일·연락처만, 한글 화면과 따로 둔다
+write(f"{OUT}/en.html", open("en.html", encoding="utf-8").read())
+
 # 없는 주소로 들어왔을 때 (GitHub Pages가 404.html을 보여 준다. 어느 깊이에서든 열리므로 링크는 절대 경로)
 nf_head = head_of("페이지를 찾을 수 없습니다 | 스타랩코딩학원 광진점", "스타랩코딩학원 광진점", "", "")
 nf_head = re.sub(r'<link rel="canonical"[^>]*>\n', "", nf_head)
@@ -368,7 +371,7 @@ bots = ["Googlebot", "Google-Extended", "Yeti", "GPTBot", "OAI-SearchBot", "Chat
 robots = "".join(f"User-agent: {b}\nAllow: /\n\n" for b in bots) + "User-agent: *\nAllow: /\n"
 if DOMAIN:
     robots += f"\nSitemap: {DOMAIN}/sitemap.xml\n"
-    urls = [("", date.today().isoformat()), ("sample.html", date.today().isoformat()), ("bootcamp.html", date.today().isoformat()), ("posts/", posts[0]["date"])] + [(f"posts/{p['slug']}.html", p["date"]) for p in posts]
+    urls = [("", date.today().isoformat()), ("sample.html", date.today().isoformat()), ("bootcamp.html", date.today().isoformat()), ("en.html", date.today().isoformat()), ("posts/", posts[0]["date"])] + [(f"posts/{p['slug']}.html", p["date"]) for p in posts]
     write(f"{OUT}/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + "".join(f"  <url><loc>{DOMAIN}/{u}</loc><lastmod>{m}</lastmod></url>\n" for u, m in urls) + "</urlset>\n")
 write(f"{OUT}/robots.txt", robots)

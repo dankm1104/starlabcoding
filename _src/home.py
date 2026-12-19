@@ -1422,7 +1422,7 @@ def shell(HEAD, ENDPOINT, main, start='home', current=None, bar=True, popup=Fals
   <div class="col"><p class="fh">커리큘럼</p>{fcur}</div>
   <div class="col"><p class="fh">학원</p><a href="#method">수업 방식</a><a href="#record">대회·실적</a><a href="#c-opt3">경진대회 준비반</a><a href="#stories">학원 소식</a></div>
   <div class="col"><p class="fh">문의</p><a href="#sample">샘플클래스 신청</a><a href="#faq">자주 묻는 질문</a><a href="#visit">오시는 길</a><a href="tel:024441854">02-444-1854</a></div>
-  <div class="col"><p class="fh">채널</p><a href="https://blog.naver.com/starlab_gwangjin">스타랩 광진 블로그</a><a href="https://pf.kakao.com/_jixhQG">카카오톡 채널</a><a href="https://star-lab.co.kr">스타랩 본사</a></div>
+  <div class="col"><p class="fh">채널</p><a href="https://blog.naver.com/starlab_gwangjin">스타랩 광진 블로그</a><a href="https://pf.kakao.com/_jixhQG">카카오톡 채널</a><a href="https://star-lab.co.kr">스타랩 본사</a><a href="/en.html" lang="en">English</a></div>
   <p class="copy"><span>© 스타랩코딩학원 광진점</span><span>02-444-1854</span></p>
 </div></footer>
 <script>{JS}</script>
