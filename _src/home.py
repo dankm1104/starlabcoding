@@ -58,8 +58,8 @@ def lqip(slug):
             im = im.resize((im.width * 3, im.height * 3), Image.BILINEAR).filter(ImageFilter.GaussianBlur(3))
             b = io.BytesIO(); im.save(b, 'JPEG', quality=45)
             _LQ[slug] = 'data:image/jpeg;base64,' + base64.b64encode(b.getvalue()).decode()
-        except Exception:
-            pass
+        except Exception as e:
+            print(f'참고: 글 사진 흐린 판 못 만듦 ({slug}): {e} — 사진 칸은 빈 바탕으로 나감')
     return _LQ[slug]
 
 def post_th(p, asset):
