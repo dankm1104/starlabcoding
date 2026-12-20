@@ -83,6 +83,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .err{color:var(--danger);font-size:14.5px;font-weight:500;min-height:1em}
 .done{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:36px 20px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
 .done .mark{width:56px;height:56px;border-radius:50%;background:var(--tint);color:var(--oi);display:grid;place-items:center;font-size:28px;font-weight:700}
+.done .mark svg{width:32px;height:32px}.done .mark path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn.primary.busy{position:relative;color:transparent!important;opacity:1;cursor:progress}
+.btn.primary.busy::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;box-sizing:border-box;border-radius:50%;border:2px solid #fff;border-right-color:transparent;opacity:.85;animation:moSpin .7s linear infinite}
+@keyframes moSpin{to{transform:rotate(360deg)}}
 .done h2{margin:0;font-size:22px}
 .done p{margin:0;color:var(--sub)}
 .foot{font-size:12px;color:var(--sub);text-align:center}
@@ -208,7 +212,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   </form>
 
   <section class="done" id="done" hidden>
-    <div class="mark" aria-hidden="true">✓</div>
+    <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg></div>
     <h2>제출되었습니다</h2>
     <p>감사합니다. 태블릿을 선생님께 돌려주세요.</p>
     <button type="button" class="btn primary" id="again">새로 작성</button>
@@ -219,6 +223,21 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 
 <script>
 (function(){
+  /* 작은 움직임 (2026-12-21 릴스): 빠진 칸 흔들기·보내는 동안 단추 안 고리·제출 체크 그리기. 움직임 줄이기 설정이면 끔 */
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function moShake(el){
+    if (reduce || !el || !el.animate) return;
+    el.animate([{ transform: 'none' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(2px)' }, { transform: 'none' }], { duration: 350, easing: 'linear' });
+  }
+  function moBusy(btn, on){
+    if (on) { if (!reduce) { btn.style.width = btn.offsetWidth + 'px'; btn.classList.add('busy'); } btn.setAttribute('aria-busy', 'true'); }
+    else { btn.classList.remove('busy'); btn.style.width = ''; btn.removeAttribute('aria-busy'); }
+  }
+  function moCheck(box){
+    var p = box && box.querySelector('.mark path'); if (reduce || !p || !p.getTotalLength || !p.animate) return;
+    var n = p.getTotalLength();
+    p.animate([{ strokeDasharray: n, strokeDashoffset: n }, { strokeDasharray: n, strokeDashoffset: 0 }], { duration: 400, delay: 120, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+  }
   var ENDPOINT = "https://script.google.com/macros/s/AKfycbxdMHel_wWxqdaETRVZYy4LJYrUm2f0g0LrxdnKkQMIT4QigdJTDvz_BfHx1CddBbU5/exec";
   var CONSENT_VER = "v1";
   var $ = function(id){ return document.getElementById(id); };
@@ -333,6 +352,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     if (miss.length) {
       err.textContent = '확인해 주세요: ' + miss.filter(function(v, i, a){ return a.indexOf(v) === i; }).join(', ');
       var first = form.querySelector('.bad'); if (first && first.focus && first.tagName !== 'DIV') first.focus(); else if (first) first.scrollIntoView({ block: 'center' });
+      moShake(first || err);   /* 빠진 첫 칸을 흔든다 (동의 체크만 빠졌으면 아래 안내 글) */
       return;
     }
 
@@ -346,21 +366,21 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       sig: sigData(), website: $('website').value, ua: navigator.userAgent.slice(0, 200)
     };
 
-    sending = true; var btn = $('send'); btn.disabled = true; btn.textContent = '보내는 중…';
+    sending = true; var btn = $('send'); moBusy(btn, true); btn.disabled = true; btn.textContent = '보내는 중…';
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 45000);
     fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(d), signal: ctrl ? ctrl.signal : undefined })
       .then(function(r){ return r.json(); })
       .then(function(res){
         if (!res || !res.ok) throw new Error((res && res.error) || 'fail');
-        resetAll(); form.hidden = true; $('done').hidden = false; window.scrollTo(0, 0);
+        resetAll(); form.hidden = true; $('done').hidden = false; window.scrollTo(0, 0); moCheck($('done'));
       })
       .catch(function(x){
         err.textContent = String(x && x.message) === 'invalid'
           ? '입력 내용을 다시 확인해 주세요.'
           : '전송하지 못했습니다. 인터넷 연결을 확인하고 제출하기를 다시 눌러 주세요. 쓴 내용과 서명은 그대로 있습니다.';
       })
-      .then(function(){ clearTimeout(timer); sending = false; btn.disabled = false; btn.textContent = '제출하기'; });
+      .then(function(){ clearTimeout(timer); sending = false; moBusy(btn, false); btn.disabled = false; btn.textContent = '제출하기'; });
   });
 
   function resetAll(){

@@ -44,14 +44,39 @@ def alt(t):
     '''사진 대체 문구: 태그를 빼고 따옴표를 바꾼다'''
     return re.sub(r'<[^>]+>', '', t).replace('&', '&amp;').replace('"', '&quot;')
 
+_LQ = {}
+def lqip(slug):
+    '''글 사진의 아주 작은 흐린 판(1KB 안팎). 사진이 오기 전 그 자리에 깔고, 사진은 그 위로 서서히 나타난다
+    (2026-12-21 릴스 작은 움직임 10번 — 흐림을 움직이지 않고 사진 투명도만). PIL이 없으면 빈 칸 그대로'''
+    if slug not in _LQ:
+        _LQ[slug] = ''
+        try:
+            import base64, io
+            from PIL import Image, ImageFilter
+            im = Image.open(SITE / 'img' / 'd' / f'post-{slug}.jpg').convert('RGB')
+            im.thumbnail((24, 24))
+            im = im.resize((im.width * 3, im.height * 3), Image.BILINEAR).filter(ImageFilter.GaussianBlur(3))
+            b = io.BytesIO(); im.save(b, 'JPEG', quality=45)
+            _LQ[slug] = 'data:image/jpeg;base64,' + base64.b64encode(b.getvalue()).decode()
+        except Exception:
+            pass
+    return _LQ[slug]
+
+def post_th(p, asset):
+    '''글 목록 사진 칸. img/d/post-<slug>.jpg 가 없으면 빈 문자열'''
+    if not (SITE / 'img' / 'd' / f"post-{p['slug']}.jpg").exists():
+        return ''
+    q = lqip(p['slug'])
+    st = f' style="background-image:url({q})"' if q else ''
+    return f'<span class="th"{st}><img src="{asset}img/d/post-{p["slug"]}.jpg" alt="{alt(p["title"])}" loading="lazy" decoding="async"></span>'
+
 def set_posts(items):
     '''build.py의 글 목록(최신 3편)으로 학원 소식 칸을 만든다. img/d/post-<slug>.jpg 가 있으면 글 옆에 붙인다
     (블로그 대표 이미지. 사진은 펙셀스 색감으로 맞추고, 버튼 배너뿐인 글은 본문 사진을 쓴다)'''
     global POSTS
     rows = []
     for p in items:
-        t = SITE / 'img' / 'd' / f"post-{p['slug']}.jpg"
-        th = f'<span class="th"><img src="img/d/post-{p["slug"]}.jpg" alt="{alt(p["title"])}" loading="lazy" decoding="async"></span>' if t.exists() else ''
+        th = post_th(p, '')
         c = '' if p['category'] in ('스타랩 이야기', '학원 소식') else f"<span>{p['category']}</span>"
         rows.append(f'<li><a href="posts/{p["slug"]}.html"><span class="tx"><span class="meta"><time datetime="{p["date"]}">{p["date"].replace("-", ".")}</time>{c}</span>'
                     f'<b>{p["title"]}</b><span class="sum">{p["summary"]}</span></span>{th}</a></li>')
@@ -486,9 +511,11 @@ section{padding-block:100px}
 .posts{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:1fr;gap:16px;max-width:1000px}
 .posts a{display:flex;align-items:center;gap:32px;height:100%;background:var(--sand);border-radius:24px;padding:20px 20px 20px 36px;transition:background .25s}
 .posts .tx{display:flex;flex-direction:column;gap:12px;flex:1;min-width:0}
-.posts .th{flex:none;width:300px;max-width:42%;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:var(--line)}
+.posts .th{flex:none;width:300px;max-width:42%;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:var(--line) center/cover no-repeat}
 .posts .th img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--easeOut)}
 .posts a:hover .th img{transform:scale(1.03)}
+.js .posts .th img.fade{opacity:0;transition:opacity .5s var(--easeOut),transform .5s var(--easeOut)}
+.js .posts .th img.fade.on{opacity:1}
 .hmethod{padding-block:56px 100px}
 .posts a:hover{background:var(--tint)}
 .posts .meta{display:flex;gap:10px;font-size:14px;color:var(--g5);font-variant-numeric:tabular-nums}
@@ -602,6 +629,11 @@ input,select,textarea,button{font:inherit;color:inherit}
 .pill.big{height:48px;padding:0 28px;font-size:16px;border:0;cursor:pointer}
 .done{background:#fff;border:1px solid var(--line);border-radius:24px;padding:56px 40px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
 .done .dk{width:56px;height:56px;border-radius:50%;background:var(--o);display:grid;place-items:center;font-size:24px;font-weight:700}
+.done .dk svg{width:32px;height:32px}.done .dk path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* 08 보내는 동안 단추 안에서 도는 고리 (단추 크기는 누를 때 그대로) */
+.pill.busy{position:relative;color:transparent!important;cursor:progress}
+.pill.busy::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;box-sizing:border-box;border-radius:50%;border:2px solid var(--ink);border-right-color:transparent;opacity:.6;animation:moSpin .7s linear infinite}
+@keyframes moSpin{to{transform:rotate(360deg)}}
 .done h3{font-size:28px;font-weight:600;letter-spacing:-.03em}.done p{color:var(--g5)}
 .done[hidden],.af[hidden]{display:none}
 .refok{font-size:15px;font-weight:600;color:var(--oi)}
@@ -807,6 +839,26 @@ JS = r'''
   var views = {}, cur = null, T0 = document.title, START = document.body.dataset.start || 'home';  /* 시작 화면 제목은 검색용 제목 그대로 */
   Array.prototype.forEach.call(document.querySelectorAll('.view'), function(v){ views[v.dataset.view] = v; });
 
+  /* 작은 움직임 (2026-12-21 릴스): 빠진 칸 흔들기·보내는 동안 단추 안 고리·접수 체크 그리기·글 사진 서서히. 움직임 줄이기 설정이면 모두 끔 */
+  function moShake(el){
+    if (reduce || !el || !el.animate) return;
+    el.animate([{ transform: 'none' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(2px)' }, { transform: 'none' }], { duration: 350, easing: 'linear' });
+  }
+  function moBusy(btn, on){
+    if (on) { if (!reduce) { btn.style.width = btn.offsetWidth + 'px'; btn.classList.add('busy'); } btn.setAttribute('aria-busy', 'true'); }
+    else { btn.classList.remove('busy'); btn.style.width = ''; btn.removeAttribute('aria-busy'); }
+  }
+  function moCheck(box){
+    var p = box && box.querySelector('.dk path'); if (reduce || !p || !p.getTotalLength || !p.animate) return;
+    var n = p.getTotalLength();
+    p.animate([{ strokeDasharray: n, strokeDashoffset: n }, { strokeDasharray: n, strokeDashoffset: 0 }], { duration: 400, delay: 120, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+  }
+  if (!reduce) Array.prototype.forEach.call(document.querySelectorAll('.posts .th img'), function(im){
+    if (im.complete) return;   /* 이미 받아 둔 사진은 그대로 */
+    function on(){ im.classList.add('on'); }
+    im.classList.add('fade'); im.addEventListener('load', on); im.addEventListener('error', on);
+  });
+
   /* 숫자 카운트업 2초 */
   function countUp(el){
     if (reduce) return; var to = +el.dataset.to, t0 = null;
@@ -916,18 +968,18 @@ JS = r'''
       if (!d.exp) miss.push('코딩·로봇 경험'); if (f['other'].checked) { if (!f['otherTime'].value.trim()) miss.push('원하는 다른 시간'); }
       else { if (!d.days) miss.push('가능한 요일'); if (!d.times) miss.push('희망 시간'); }
       if (!d.confirm) miss.push('안내 확인'); if (!d.agree) miss.push('개인정보 동의');
-      if (miss.length) { err.textContent = '아래 항목을 확인해 주세요: ' + miss.join(', '); return; }
-      err.textContent = ''; btn.disabled = true; btn.textContent = '보내는 중…';
+      if (miss.length) { err.textContent = '아래 항목을 확인해 주세요: ' + miss.join(', '); moShake(err); return; }
+      err.textContent = ''; moBusy(btn, true); btn.disabled = true; btn.textContent = '보내는 중…';
       fetch(window.FORM_ENDPOINT, { method: 'POST', body: JSON.stringify(d) })
         .then(function(r){ return r.json(); })
         .then(function(res){
           if (!res || !res.ok) throw new Error('fail');
-          form.hidden = true; document.getElementById('applyDone').hidden = false;
+          form.hidden = true; document.getElementById('applyDone').hidden = false; moCheck(document.getElementById('applyDone'));
           if (window.gtag) gtag('event', 'generate_lead', { form_name: 'sample_class' }); if (window.naverLead) naverLead();
           form.reset(); if (window.oaiLead) oaiLead();
         })
         .catch(function(){
-          btn.disabled = false; btn.textContent = '신청하기';
+          moBusy(btn, false); btn.disabled = false; btn.textContent = '신청하기';
           err.textContent = '신청을 보내지 못했습니다. 잠시 후 다시 시도하시거나 02-444-1854로 전화 주세요.';
         });
     });
@@ -949,18 +1001,18 @@ JS = r'''
       if (!d.name) miss.push('학생 이름'); if (!d.school) miss.push('학교'); if (!d.grade) miss.push('학년');
       if (!/^01\d-?\d{3,4}-?\d{4}$/.test(d.phone)) miss.push('학부모 연락처');
       if (!d.how) miss.push('알게 된 경로'); if (!d.agree) miss.push('개인정보 동의');
-      if (miss.length) { err.textContent = '아래 항목을 확인해 주세요: ' + miss.join(', '); return; }
-      err.textContent = ''; btn.disabled = true; btn.textContent = '보내는 중…';
+      if (miss.length) { err.textContent = '아래 항목을 확인해 주세요: ' + miss.join(', '); moShake(err); return; }
+      err.textContent = ''; moBusy(btn, true); btn.disabled = true; btn.textContent = '보내는 중…';
       fetch(window.FORM_ENDPOINT, { method: 'POST', body: JSON.stringify(d) })
         .then(function(r){ return r.json(); })
         .then(function(res){
           if (!res || !res.ok) throw new Error('fail');
-          bform.hidden = true; document.getElementById('bootDone').hidden = false;
+          bform.hidden = true; document.getElementById('bootDone').hidden = false; moCheck(document.getElementById('bootDone'));
           if (window.gtag) gtag('event', 'generate_lead', { form_name: 'bootcamp' }); if (window.naverLead) naverLead();
           bform.reset();
         })
         .catch(function(){
-          btn.disabled = false; btn.textContent = '신청하기';
+          moBusy(btn, false); btn.disabled = false; btn.textContent = '신청하기';
           err.textContent = '신청을 보내지 못했습니다. 잠시 후 다시 시도하시거나 02-444-1854로 전화 주세요.';
         });
     });
@@ -1291,7 +1343,7 @@ def sample():
       <p class="ferr" id="ferr" role="alert"></p>
       <div class="fsub"><button class="pill big" type="submit" id="fsubmit">신청하기</button><span>확인 후 남겨 주신 번호로 전화드립니다.</span></div>
     </form>
-    <div class="done" id="applyDone" hidden><span class="dk" aria-hidden="true">✓</span><h3>신청이 접수되었습니다</h3><p>확인 후 남겨 주신 번호로 전화드려 수업 시간을 안내해 드립니다.<br>급하시면 02-444-1854로 전화 주세요.</p>{go('첫 페이지로', '#home')}</div>'''
+    <div class="done" id="applyDone" hidden><span class="dk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg></span><h3>신청이 접수되었습니다</h3><p>확인 후 남겨 주신 번호로 전화드려 수업 시간을 안내해 드립니다.<br>급하시면 02-444-1854로 전화 주세요.</p>{go('첫 페이지로', '#home')}</div>'''
     aside = '''<aside class="aside"><h3>샘플클래스 안내</h3>
       <dl class="ad"><dt>대상</dt><dd>유치부 · 초등학생 · 중학생<small>코딩 경험이 없어도 됩니다</small></dd><dt>시간</dt><dd>90분<small>유치부는 60분</small></dd>
       <dt>참가비</dt><dd>30,000원<small>정규과정 등록 시 수강료에서 전액 차감</small></dd></dl>
@@ -1345,7 +1397,7 @@ def bootcamp():
       <p class="ferr" id="bferr" role="alert"></p>
       <div class="fsub"><button class="pill big" type="submit" id="bsubmit">신청하기</button><span>확인 후 남겨 주신 번호로 연락드립니다.</span></div>
     </form>
-    <div class="done" id="bootDone" hidden><span class="dk" aria-hidden="true">✓</span><h3>신청이 접수되었습니다</h3><p>확인 후 남겨 주신 번호로 연락드립니다.<br>급하시면 02-444-1854로 전화 주세요.</p>{go('첫 페이지로', '#home')}</div>'''
+    <div class="done" id="bootDone" hidden><span class="dk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg></span><h3>신청이 접수되었습니다</h3><p>확인 후 남겨 주신 번호로 연락드립니다.<br>급하시면 02-444-1854로 전화 주세요.</p>{go('첫 페이지로', '#home')}</div>'''
     aside = '''<aside class="aside"><h3>초등 로봇 부트캠프</h3>
       <dl class="ad"><dt>대상</dt><dd>초등 3~5학년 (2026학년도 기준)<small>로봇코딩이 처음이거나 기초가 부족한 학생</small></dd>
       <dt>일정</dt><dd>1월 5일(화)부터<small>겨울방학 화·수 오전 10:00 ~ 12:00, 8회</small></dd>
@@ -1456,8 +1508,7 @@ def posts_list(items, href, asset):
     """학원 소식 목록. href: 글 주소 앞부분, asset: 사진 경로 앞부분"""
     rows = []
     for p in items:
-        t = SITE / 'img' / 'd' / f"post-{p['slug']}.jpg"
-        th = f'<span class="th"><img src="{asset}img/d/post-{p["slug"]}.jpg" alt="{alt(p["title"])}" loading="lazy" decoding="async"></span>' if t.exists() else ''
+        th = post_th(p, asset)
         c = '' if p['category'] in ('스타랩 이야기', '학원 소식') else f"<span>{p['category']}</span>"
         rows.append(f'<li><a href="{href}{p["slug"]}.html"><span class="tx"><span class="meta"><time datetime="{p["date"]}">{p["date"].replace("-", ".")}</time>{c}</span>'
                     f'<b>{p["title"]}</b><span class="sum">{p["summary"]}</span></span>{th}</a></li>')
