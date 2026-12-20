@@ -803,9 +803,12 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
     else { btn.classList.remove('busy'); btn.style.width = ''; btn.removeAttribute('aria-busy'); }
   }
   function moCheck(box){
-    var p = box && box.querySelector('.dk path'); if (reduce || !p || !p.getTotalLength || !p.animate) return;
+    if (!box) return;
+    /* 긴 신청서가 접히면 접수 상자가 화면 위로 숨는다 → 접수 상자로 올려 보여 준다 (당근 랜딩과 같게) */
+    box.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    var p = box.querySelector('.dk path'); if (reduce || !p || !p.getTotalLength || !p.animate) return;
     var n = p.getTotalLength();
-    p.animate([{ strokeDasharray: n, strokeDashoffset: n }, { strokeDasharray: n, strokeDashoffset: 0 }], { duration: 400, delay: 120, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+    p.animate([{ strokeDasharray: n, strokeDashoffset: n }, { strokeDasharray: n, strokeDashoffset: 0 }], { duration: 400, delay: 350, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
   }
   if (!reduce) Array.prototype.forEach.call(document.querySelectorAll('.posts .th img'), function(im){
     if (im.complete) return;   /* 이미 받아 둔 사진은 그대로 */
