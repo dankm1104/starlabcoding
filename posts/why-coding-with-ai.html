@@ -456,9 +456,11 @@ section{padding-block:100px}
 .posts{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:1fr;gap:16px;max-width:1000px}
 .posts a{display:flex;align-items:center;gap:32px;height:100%;background:var(--sand);border-radius:24px;padding:20px 20px 20px 36px;transition:background .25s}
 .posts .tx{display:flex;flex-direction:column;gap:12px;flex:1;min-width:0}
-.posts .th{flex:none;width:300px;max-width:42%;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:var(--line)}
+.posts .th{flex:none;width:300px;max-width:42%;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:var(--line) center/cover no-repeat}
 .posts .th img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--easeOut)}
 .posts a:hover .th img{transform:scale(1.03)}
+.js .posts .th img.fade{opacity:0;transition:opacity .5s var(--easeOut),transform .5s var(--easeOut)}
+.js .posts .th img.fade.on{opacity:1}
 .hmethod{padding-block:56px 100px}
 .posts a:hover{background:var(--tint)}
 .posts .meta{display:flex;gap:10px;font-size:14px;color:var(--g5);font-variant-numeric:tabular-nums}
@@ -572,6 +574,11 @@ input,select,textarea,button{font:inherit;color:inherit}
 .pill.big{height:48px;padding:0 28px;font-size:16px;border:0;cursor:pointer}
 .done{background:#fff;border:1px solid var(--line);border-radius:24px;padding:56px 40px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
 .done .dk{width:56px;height:56px;border-radius:50%;background:var(--o);display:grid;place-items:center;font-size:24px;font-weight:700}
+.done .dk svg{width:32px;height:32px}.done .dk path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* 08 보내는 동안 단추 안에서 도는 고리 (단추 크기는 누를 때 그대로) */
+.pill.busy{position:relative;color:transparent!important;cursor:progress}
+.pill.busy::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;box-sizing:border-box;border-radius:50%;border:2px solid var(--ink);border-right-color:transparent;opacity:.6;animation:moSpin .7s linear infinite}
+@keyframes moSpin{to{transform:rotate(360deg)}}
 .done h3{font-size:28px;font-weight:600;letter-spacing:-.03em}.done p{color:var(--g5)}
 .done[hidden],.af[hidden]{display:none}
 .refok{font-size:15px;font-weight:600;color:var(--oi)}
@@ -769,9 +776,9 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
   <p class="source">사진과 함께 보는 원문: <a href="https://blog.naver.com/starlab_gwangjin/223911114441">스타랩 광진 블로그</a></p>
 </div></article>
 <section class="more-posts"><div class="cols"><h2 class="lbl2">다른 글</h2><ul class="posts">
-      <li><a href="robotics-challenge-award-2026.html"><span class="tx"><span class="meta"><time datetime="2026-12-10">2026.12.10</time><span>대회·자격증</span></span><b>청소년 로보틱스 챌린지 현대오토에버 대표이사상 수상</b><span class="sum">「2026 청소년 로보틱스 챌린지」 기초트랙 초등부에서 스타랩 학생 팀이 현대오토에버 대표이사상을 받았습니다. 문제가 현장에서 공개되는 대회라, 평소 수업에서 쌓은 실력이 그대로 드러난 결과입니다.</span></span><span class="th"><img src="../img/d/post-robotics-challenge-award-2026.jpg" alt="청소년 로보틱스 챌린지 현대오토에버 대표이사상 수상" loading="lazy" decoding="async"></span></a></li>
-      <li><a href="after-school-robot-next.html"><span class="tx"><span class="meta"><time datetime="2026-11-18">2026.11.18</time><span>학부모 질문</span></span><b>학교 방과후 로봇을 했다면 어디서부터 시작하나요?</b><span class="sum">학교 방과후에서 로봇 수업을 들은 학생이 학원에 오면 어디서부터 시작하는지 정리했습니다. 방과후 경험이 어떻게 쓰이고 무엇이 달라지는지도 함께 적었습니다.</span></span><span class="th"><img src="../img/d/post-after-school-robot-next.jpg" alt="학교 방과후 로봇을 했다면 어디서부터 시작하나요?" loading="lazy" decoding="async"></span></a></li>
-      <li><a href="grade3-robot-coding.html"><span class="tx"><span class="meta"><time datetime="2026-11-04">2026.11.04</time><span>학부모 질문</span></span><b>초등 3학년 로봇코딩은 무엇이 달라지나요?</b><span class="sum">초등 3학년은 저학년 과정을 마치고 고학년 과정으로 넘어가는 첫해입니다. 이때 수업에서 바뀌는 네 가지를 정리했습니다.</span></span><span class="th"><img src="../img/d/post-grade3-robot-coding.jpg" alt="초등 3학년 로봇코딩은 무엇이 달라지나요?" loading="lazy" decoding="async"></span></a></li>
+      <li><a href="robotics-challenge-award-2026.html"><span class="tx"><span class="meta"><time datetime="2026-12-10">2026.12.10</time><span>대회·자격증</span></span><b>청소년 로보틱스 챌린지 현대오토에버 대표이사상 수상</b><span class="sum">「2026 청소년 로보틱스 챌린지」 기초트랙 초등부에서 스타랩 학생 팀이 현대오토에버 대표이사상을 받았습니다. 문제가 현장에서 공개되는 대회라, 평소 수업에서 쌓은 실력이 그대로 드러난 결과입니다.</span></span><span class="th" style="background-image:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD//gAQTGF2YzYwLjMxLjEwMgD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAtAEgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDBs5MHFX3i8xcisiE7WrbsTvABr0EjnkiOKEq1X4hgVKLYHmn+VtFU5oLXGHpVedcire2mmPNJSCxjyQFmpSPKStMwDGay7/5cim2mLUzbp9zGion5NFRY1Q9BzWlZTbCKorGasRRmtErkNm9FdggU9rgEVm28bGtCO1ZhUuKQuYTzqTz8VOLFsdKils2A6UvdC7InugBWTfS7yatXETKTVGWMmrUENSKLDmipmiNFFh3LS7asRFazA5qZJGppmbiblu6AitSCZMDpXLxyt61dimf1qZRuJKx0yyxkdqiuZI9p6VjrcPjrUc07letZqnqVzC3LoSaoyFc1HNKxPWqzSNW2xPKTkKaKrbzRRcdj/9k=)"><img src="../img/d/post-robotics-challenge-award-2026.jpg" alt="청소년 로보틱스 챌린지 현대오토에버 대표이사상 수상" loading="lazy" decoding="async"></span></a></li>
+      <li><a href="after-school-robot-next.html"><span class="tx"><span class="meta"><time datetime="2026-11-18">2026.11.18</time><span>학부모 질문</span></span><b>학교 방과후 로봇을 했다면 어디서부터 시작하나요?</b><span class="sum">학교 방과후에서 로봇 수업을 들은 학생이 학원에 오면 어디서부터 시작하는지 정리했습니다. 방과후 경험이 어떻게 쓰이고 무엇이 달라지는지도 함께 적었습니다.</span></span><span class="th" style="background-image:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAtAEgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDcM4qKS4qtk0N0qrEuQ8S/PWlbNuWsXPzVo2chApNAmXpE3LWDqtpwTW01yFHJrE1i9Gw4NIoxEcQSVejvwVxmufuLgmQ80sU59aYG7I4loqnay7qKtSIcTo5FxUXLcVpSQZFRpbgHpUJlNFaK2LHJq/Hb7Vp6KFFPMiqOTQBm3yuoOK52/DsDnNdRczxsMEise9MRB6VLZSORnUqxpsRJbFXr1VLHFQWqDzBTQM1LCFiBRWjYqoQUUrgdODmgrUUZJqbtQhEEj7ATWLqGp+XkA1pagxEZxXGalIxkPNUhE0uqszHmq01+zDrVBmNRsTTsO5M8xc81Lbt84qmDzVm3PzCnYR02nklBRS6VyooqGM//2Q==)"><img src="../img/d/post-after-school-robot-next.jpg" alt="학교 방과후 로봇을 했다면 어디서부터 시작하나요?" loading="lazy" decoding="async"></span></a></li>
+      <li><a href="grade3-robot-coding.html"><span class="tx"><span class="meta"><time datetime="2026-11-04">2026.11.04</time><span>학부모 질문</span></span><b>초등 3학년 로봇코딩은 무엇이 달라지나요?</b><span class="sum">초등 3학년은 저학년 과정을 마치고 고학년 과정으로 넘어가는 첫해입니다. 이때 수업에서 바뀌는 네 가지를 정리했습니다.</span></span><span class="th" style="background-image:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAtAEgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDWM49aUNurGE7Bua0rWZWXk1IyVmKjNQtdbTippmBXis90Jam9ASuWDdZqKSXeMVA/y0wPmkncbViNrPzJM1rWcXlKKopLtPNW0uhipldjSL6tiiqLXVFJRdhNlK5gKDIFUheGJsZrobqJWQ1y2pJskOKqLuDNq0ufOABNXlgBGa5OyvTEwya2V1ZRH1rSxFye8iCg1QiceZgmoLvVN+QDVFLpi+aVh3OiEKuMimmErVWyuWYAGtJRvFQzSJRlJWir5si/aiqRLtchudQG04Nc9fz+Yxp8sjEdaz5mOaSRKehEzkHilE7etRMaQVoImDFutWrZNzCqaVfs/vChiNe2jEa5q/a3KbgM1nuxEPFUYJ3Fx171klqbN6Hbw7WUEUVW01y0QzRVmZ//2Q==)"><img src="../img/d/post-grade3-robot-coding.jpg" alt="초등 3학년 로봇코딩은 무엇이 달라지나요?" loading="lazy" decoding="async"></span></a></li>
     </ul></div></section>
 <section class="band"><div class="cols"><div class="head appear"><p class="eye">샘플클래스</p><h2 class="h2">처음이라면<br>샘플클래스로 먼저 경험해 보세요</h2><p class="sub">정규수업과 같은 교구와 방식으로<br>작품 하나를 직접 완성해 봅니다.</p><div class="btns"><a class="pill white" href="../#sample">샘플클래스 신청</a><a class="pill line" href="tel:024441854">전화 02-444-1854</a></div></div></div></section>
 </main>
@@ -788,6 +795,29 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, hasIO = 'IntersectionObserver' in window;
   var views = {}, cur = null, T0 = document.title, START = document.body.dataset.start || 'home';  /* 시작 화면 제목은 검색용 제목 그대로 */
   Array.prototype.forEach.call(document.querySelectorAll('.view'), function(v){ views[v.dataset.view] = v; });
+
+  /* 작은 움직임 (2026-12-21 릴스): 빠진 칸 흔들기·보내는 동안 단추 안 고리·접수 체크 그리기·글 사진 서서히. 움직임 줄이기 설정이면 모두 끔 */
+  function moShake(el){
+    if (reduce || !el || !el.animate) return;
+    el.animate([{ transform: 'none' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(2px)' }, { transform: 'none' }], { duration: 350, easing: 'linear' });
+  }
+  function moBusy(btn, on){
+    if (on) { if (!reduce) { btn.style.width = btn.offsetWidth + 'px'; btn.classList.add('busy'); } btn.setAttribute('aria-busy', 'true'); }
+    else { btn.classList.remove('busy'); btn.style.width = ''; btn.removeAttribute('aria-busy'); }
+  }
+  function moCheck(box){
+    if (!box) return;
+    /* 긴 신청서가 접히면 접수 상자가 화면 위로 숨는다 → 접수 상자로 올려 보여 준다 (당근 랜딩과 같게) */
+    box.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    var p = box.querySelector('.dk path'); if (reduce || !p || !p.getTotalLength || !p.animate) return;
+    var n = p.getTotalLength();
+    p.animate([{ strokeDasharray: n, strokeDashoffset: n }, { strokeDasharray: n, strokeDashoffset: 0 }], { duration: 400, delay: 350, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+  }
+  if (!reduce) Array.prototype.forEach.call(document.querySelectorAll('.posts .th img'), function(im){
+    if (im.complete) return;   /* 이미 받아 둔 사진은 그대로 */
+    function on(){ im.classList.add('on'); }
+    im.classList.add('fade'); im.addEventListener('load', on); im.addEventListener('error', on);
+  });
 
   /* 숫자 카운트업 2초 */
   function countUp(el){
@@ -898,18 +928,18 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
       if (!d.exp) miss.push('코딩·로봇 경험'); if (f['other'].checked) { if (!f['otherTime'].value.trim()) miss.push('원하는 다른 시간'); }
       else { if (!d.days) miss.push('가능한 요일'); if (!d.times) miss.push('희망 시간'); }
       if (!d.confirm) miss.push('안내 확인'); if (!d.agree) miss.push('개인정보 동의');
-      if (miss.length) { err.textContent = '아래 항목을 확인해 주세요: ' + miss.join(', '); return; }
-      err.textContent = ''; btn.disabled = true; btn.textContent = '보내는 중…';
+      if (miss.length) { err.textContent = '아래 항목을 확인해 주세요: ' + miss.join(', '); moShake(err); return; }
+      err.textContent = ''; moBusy(btn, true); btn.disabled = true; btn.textContent = '보내는 중…';
       fetch(window.FORM_ENDPOINT, { method: 'POST', body: JSON.stringify(d) })
         .then(function(r){ return r.json(); })
         .then(function(res){
           if (!res || !res.ok) throw new Error('fail');
-          form.hidden = true; document.getElementById('applyDone').hidden = false;
+          form.hidden = true; document.getElementById('applyDone').hidden = false; moCheck(document.getElementById('applyDone'));
           if (window.gtag) gtag('event', 'generate_lead', { form_name: 'sample_class' }); if (window.naverLead) naverLead();
           form.reset(); if (window.oaiLead) oaiLead();
         })
         .catch(function(){
-          btn.disabled = false; btn.textContent = '신청하기';
+          moBusy(btn, false); btn.disabled = false; btn.textContent = '신청하기';
           err.textContent = '신청을 보내지 못했습니다. 잠시 후 다시 시도하시거나 02-444-1854로 전화 주세요.';
         });
     });
@@ -931,18 +961,18 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
       if (!d.name) miss.push('학생 이름'); if (!d.school) miss.push('학교'); if (!d.grade) miss.push('학년');
       if (!/^01\d-?\d{3,4}-?\d{4}$/.test(d.phone)) miss.push('학부모 연락처');
       if (!d.how) miss.push('알게 된 경로'); if (!d.agree) miss.push('개인정보 동의');
-      if (miss.length) { err.textContent = '아래 항목을 확인해 주세요: ' + miss.join(', '); return; }
-      err.textContent = ''; btn.disabled = true; btn.textContent = '보내는 중…';
+      if (miss.length) { err.textContent = '아래 항목을 확인해 주세요: ' + miss.join(', '); moShake(err); return; }
+      err.textContent = ''; moBusy(btn, true); btn.disabled = true; btn.textContent = '보내는 중…';
       fetch(window.FORM_ENDPOINT, { method: 'POST', body: JSON.stringify(d) })
         .then(function(r){ return r.json(); })
         .then(function(res){
           if (!res || !res.ok) throw new Error('fail');
-          bform.hidden = true; document.getElementById('bootDone').hidden = false;
+          bform.hidden = true; document.getElementById('bootDone').hidden = false; moCheck(document.getElementById('bootDone'));
           if (window.gtag) gtag('event', 'generate_lead', { form_name: 'bootcamp' }); if (window.naverLead) naverLead();
           bform.reset();
         })
         .catch(function(){
-          btn.disabled = false; btn.textContent = '신청하기';
+          moBusy(btn, false); btn.disabled = false; btn.textContent = '신청하기';
           err.textContent = '신청을 보내지 못했습니다. 잠시 후 다시 시도하시거나 02-444-1854로 전화 주세요.';
         });
     });
