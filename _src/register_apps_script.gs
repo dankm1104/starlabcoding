@@ -5,30 +5,40 @@
 //   3) 학원 메일로 알린다 (메일에는 이름·학년만, 연락처·서명은 넣지 않는다)
 // 원장 구글 계정의 프로젝트 "광진점 등록카드"에 붙여 넣고, setup()을 한 번 실행한 뒤 웹앱으로 배포한다.
 // 배포: 실행 계정 = 나, 액세스 = 모든 사용자. 배포 주소를 build.py의 REG_ENDPOINT에 넣는다.
-// 고칠 때: 코드 전체 교체 → 저장 → 배포 관리 → 연필 → 버전 '새 버전' → 배포 (주소 유지). 웹앱 주소를 열어 'alive (등록카드 v1)' 확인
+// 고칠 때: 코드 전체 교체 → 저장 → testRoster 실행해 기록 확인 → 배포 관리 → 연필 → 버전 '새 버전' → 배포 (주소 유지). 웹앱 주소를 열어 VER 확인
+// 막는 장치(2026-12-22): 원생 탭은 지금처럼 자동으로 고치되, 덮어쓰기 전에 옛 값을 '원생 탭 바뀐 기록' 탭에 적는다 (되돌릴 때 여기서 찾는다).
+//   퇴원생이 카드를 다시 내거나 하루 ROSTER_MAX장을 넘으면 카드·PDF만 받고 원생 탭은 그대로 둔 채 메일로 알린다. 하루 DAY_MAX장을 넘으면 받지 않는다
 // 동의 문구를 고치면 CONSENT_VER를 올리고 register.html의 문구·CONSENT_VER도 같이 고친다.
 
 const TO = 'darren.kim@star-lab.co.kr';
 const ROOT_NAME = '스타랩 등록서류';
 const BOOK_NAME = '스타랩 등록서류';
 const CONSENT_VER = 'v1';
+const VER = '2026-12-22';
+const ROSTER_MAX = 10;     // 하루에 원생 탭까지 자동으로 넣는 카드 수 (지금까지 가장 많은 날이 2장)
+const MAIL_MAX = 30;       // 하루에 한 장마다 메일을 보내는 카드 수. 넘으면 3시간에 한 통
+const DAY_MAX = 60;        // 하루에 받는 카드 수
 const GRADES = ['6세', '7세', '초등1', '초등2', '초등3', '초등4', '초등5', '초등6', '중등1', '중등2', '중등3', '고등1', '고등2', '고등3'];   // 원생 탭 표기와 같게
 const ROSTER_BOOK = '1fF23hLKdMa_a9sF-ezPn4eOi_A1-5TSwjbKhlWgNoH0';   // 스타랩 통합관리 (공용)
 const ROSTER_TAB = '스타랩코딩학원_원생';
+const LOG_TAB = '원생 탭 바뀐 기록';
+const LOG_HEAD = ['바뀐 시각', '문서 번호', '원생 이름', '보호자 휴대폰', '원생 탭 행', '칸', '옛 값', '새 값'];
 const HEAD = ['제출 시각', '문서 번호', '학생 이름', '생년월일', '성별', '학교', '학년', '학생 휴대폰', '주소',
   '보호자 이름', '관계', '보호자 휴대폰', '비상 연락처', '수강 반', '첫 등원일', '이전 학습 경험', '참고 사항',
   '알게 된 경로', '소개해 주신 분', '교습비 반환 기준', '개인정보 수집·이용', '동의 문구', 'PDF',
   '원장 확인', '원생 탭 반영', '퇴원일', '메모', '기기'];
 
 function doGet() {
-  return ContentService.createTextOutput('alive (등록카드 ' + CONSENT_VER + ')');
+  return ContentService.createTextOutput('alive (등록카드 ' + CONSENT_VER + ' · ' + VER + ')');
 }
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
   let locked = false;
   try {
-    const p = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const raw = (e && e.postData && e.postData.contents) || '{}';
+    if (raw.length > 2200000) return out({ ok: false, error: 'invalid' });   // 서명 그림까지 넉넉한 크기
+    const p = JSON.parse(raw);
     if (p.website) return out({ ok: true });                 // 자동 등록 차단용 숨은 칸
     const v = clean(p);
     if (!v) return out({ ok: false, error: 'invalid' });
@@ -37,7 +47,11 @@ function doPost(e) {
     lock.waitLock(25000); locked = true;
     const props = PropertiesService.getScriptProperties();
     const sh = SpreadsheetApp.openById(props.getProperty('BOOK_ID')).getSheets()[0];
-    const no = nextNo(sh, now);
+    const no = nextNo(sh, now), nth = Number(no.split('-')[2]);   // 오늘 몇 번째 카드인가
+    const day = Utilities.formatDate(now, 'Asia/Seoul', 'yyyyMMdd'), tried = (props.getProperty('TRIED') || '').split(' ');
+    const tries = tried[0] === day ? Number(tried[1]) || 0 : 0;   // 저장까지 못 간 카드도 센다 (PDF 만들기가 하루 한도를 쓴다)
+    if (Math.max(tries, nth - 1) >= DAY_MAX) { full(props, day); return out({ ok: false, error: 'busy' }); }
+    props.setProperty('TRIED', day + ' ' + (tries + 1));
     const folder = yearFolder(DriveApp.getFolderById(props.getProperty('ROOT_ID')), now);
     const base = Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd') + '_' + v.s_name.replace(/[\\/:*?"<>|]/g, '') + '_등록';
     const file = folder.createFile(makePdf(v, no, now)).setName(freeName(folder, base) + '.pdf');
@@ -45,41 +59,78 @@ function doPost(e) {
       Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd HH:mm'), no, v.s_name, v.s_birth, v.s_sex, v.s_school, v.s_grade, v.s_phone, v.s_addr,
       v.p_name, v.p_rel, v.p_phone, v.p_phone2, v.c_class, v.c_first, v.c_before, v.c_note,
       v.src, v.ref, '확인', '동의', CONSENT_VER, file.getUrl(), '', '', '', '', v.ua
-    ].map(x => /^[=+\-@]/.test(String(x)) ? "'" + x : x));   // 입력값이 시트 수식으로 실행되지 않게
+    ].map(plain));
+    SpreadsheetApp.flush();   // 카드가 확실히 적힌 뒤에 원생 탭으로 간다
     let roster;
-    try { roster = syncRoster(v, now); } catch (x) { roster = '실패: ' + (x && x.message || x); console.error(x && x.stack || x); }
+    try { roster = nth > ROSTER_MAX ? '확인 필요: 오늘 카드가 ' + ROSTER_MAX + '장을 넘어 원생 탭에 넣지 않음' : syncRoster(v, now, no); SpreadsheetApp.flush(); } catch (x) { roster = '실패: ' + (x && x.message || x); console.error(x && x.stack || x); }
     sh.getRange(sh.getLastRow(), HEAD.indexOf('원생 탭 반영') + 1).setValue(roster);
     SpreadsheetApp.flush();
     lock.releaseLock(); locked = false;
 
-    MailApp.sendEmail({
-      to: TO,
-      subject: '[등록카드] ' + v.s_name + ' (' + v.s_grade + ') 제출 - ' + no,
-      name: '스타랩 광진점 등록카드',
-      body: [
-        '학원 등록카드가 제출되었습니다.',
-        '',
-        '학생: ' + v.s_name + ' (' + v.s_grade + ', ' + v.s_school + ')',
-        '수강 반: ' + (v.c_class || '-'),
-        '첫 등원일: ' + (v.c_first || '-'),
-        '문서 번호: ' + no,
-        '통합관리 원생 탭: ' + roster,
-        '',
-        '원장 전용 시트 \'' + BOOK_NAME + '\':',
-        SpreadsheetApp.openById(props.getProperty('BOOK_ID')).getUrl()
-      ].join('\n')
-    });
+    try { notify(props, v, no, nth, roster, now); } catch (x) { console.error(x && x.stack || x); }   // 카드가 저장됐으면 메일이 안 나가도 접수된 것으로 답한다
     return out({ ok: true, no: no });
   } catch (err) {
-    if (locked) { try { lock.releaseLock(); } catch (x) {} }
     console.error(err && err.stack || err);
     return out({ ok: false, error: 'server' });
+  } finally {
+    if (locked) { try { lock.releaseLock(); } catch (x) {} }
   }
+}
+
+// 하루 한도를 넘어 카드를 더 받지 않을 때 그날 한 번만 알린다
+function full(props, day) {
+  if (props.getProperty('FULL') === day) return;
+  props.setProperty('FULL', day);
+  try {
+    MailApp.sendEmail({
+      to: TO, subject: '[등록카드] 확인 필요 - 오늘은 카드를 더 받지 않습니다', name: '스타랩 광진점 등록카드',
+      body: '등록카드가 하루 ' + DAY_MAX + '번을 넘게 들어와 오늘은 더 받지 않습니다. 내일 0시부터 다시 받습니다.\n저장까지 못 간 것도 세므로 시트에는 더 적게 보일 수 있습니다. 진짜 등록이 있으면 실장님께 말씀해 주세요.'
+    });
+  } catch (err) { console.error(err && err.stack || err); }
+}
+
+// 메일. 못 나간 메일이 있었으면 다음 메일 첫머리에 적는다
+function notify(props, v, no, nth, roster, now) {
+  const many = nth > MAIL_MAX;
+  if (many && now.getTime() - (Number(props.getProperty('MANY_MAIL')) || 0) < 3 * 60 * 60 * 1000) return;
+  const miss = Number(props.getProperty('MAIL_MISS')) || 0;
+  const check = /^(확인 필요|실패)/.test(roster), changed = roster.indexOf('바뀐 칸:') >= 0;
+  const url = SpreadsheetApp.openById(props.getProperty('BOOK_ID')).getUrl();
+  const body = many ? [
+    '오늘 등록카드가 ' + nth + '장째 들어왔습니다. 평소와 달라 확인이 필요합니다.',
+    '카드와 PDF는 저장했고, 원생 탭에는 넣지 않았습니다. 몰리는 동안 이 메일은 3시간에 한 번만 보냅니다.'
+  ] : [
+    '학원 등록카드가 제출되었습니다.',
+    '',
+    '학생: ' + v.s_name + ' (' + v.s_grade + ', ' + v.s_school + ')',
+    '수강 반: ' + (v.c_class || '-'),
+    '첫 등원일: ' + (v.c_first || '-'),
+    '문서 번호: ' + no,
+    '통합관리 원생 탭: ' + roster
+  ].concat(changed ? ['(보호자가 고친 것이 아니면 실장님께 "' + no + ' 되돌려"라고 해 주세요. 옛 값은 아래 시트의 \'' + LOG_TAB + '\' 탭에 있습니다)'] : []);
+  try {
+    MailApp.sendEmail({
+      to: TO,
+      subject: many ? '[등록카드] 확인 필요 - 오늘 ' + nth + '장째' : '[등록카드] ' + v.s_name + ' (' + v.s_grade + ') 제출 - ' + no + (check ? ' · 확인 필요' : ''),
+      name: '스타랩 광진점 등록카드',
+      body: (miss ? ['앞서 메일이 나가지 못한 카드가 ' + miss + '장 있습니다. 아래 시트에서 확인해 주세요.', ''] : [])
+        .concat(body, ['', '원장 전용 시트 \'' + BOOK_NAME + '\':', url]).join('\n')
+    });
+  } catch (err) {
+    console.error(err && err.stack || err);
+    if (!many) props.setProperty('MAIL_MISS', String(miss + 1));
+    return;
+  }
+  if (miss) props.deleteProperty('MAIL_MISS');
+  if (many) props.setProperty('MANY_MAIL', String(now.getTime()));
 }
 
 // 입력 정리·검사. 틀리면 null
 function clean(p) {
-  const s = (k, n) => String(p[k] || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+  const s = (k, n) => {   // 맨 앞의 = + - @ 는 떼어 수식이 되지 않게. 떼면 빈칸이 되는 값('-'만 적은 칸)은 그대로 둔다
+    const x = String(p[k] || '').replace(/\s+/g, ' ').trim();
+    return (x.replace(/^[\s=+\-@＝＋－＠]+/, '') || x).slice(0, n).trim();
+  };
   const t = (k, n) => String(p[k] || '').replace(/\r/g, '').trim().slice(0, n);
   const v = {
     s_name: s('s_name', 30), s_birth: birth(s('s_birth', 10)), s_sex: ['남', '여'].indexOf(s('s_sex', 2)) >= 0 ? s('s_sex', 2) : '',
@@ -92,16 +143,18 @@ function clean(p) {
   const bad = !v.s_name || !v.s_birth || !v.s_school || GRADES.indexOf(v.s_grade) < 0 || !v.s_addr ||
     !v.p_name || !v.p_rel || !v.p_phone || (p.s_phone && !v.s_phone) || (p.p_phone2 && !v.p_phone2) ||
     p.a_refund !== true || p.a_privacy !== true ||
-    !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(v.sig) || v.sig.length > 2000000;
+    !/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]+$/.test(v.sig) || v.sig.length > 2000000;
   return bad ? null : v;
 }
 
 // 통합관리 '스타랩코딩학원_원생' 탭에 반영 (2026-10-16 원장)
 // 열: A 원생 이름 | B 학부모 휴대폰 | C 상태 | D~F 클래스1~3 | G 원생 휴대폰 | H 학교 | I 학년 | J 성별 | K 메모 | L 입회일 | M 퇴원시기 | N 주소 | O 생년월일
-// - 이름과 학부모 번호가 같은 원생이 있으면: 휴대폰·학교·학년·성별·주소·생년월일을 새 값으로 바꾸고, 클래스1·입회일은 비어 있을 때만 채운다. 퇴원 상태였으면 재원으로
+// - 이름과 학부모 번호가 같은 원생이 있으면: 휴대폰·학교·학년·성별·주소·생년월일을 새 값으로 바꾸고, 클래스1·입회일은 비어 있을 때만 채운다.
+//   이미 적혀 있던 값이 달라지면 바꾸기 전에 옛 값을 '원생 탭 바뀐 기록' 탭에 적는다. 같은 값이면 건드리지 않는다
+// - 그 원생이 퇴원 상태면: 아무것도 쓰지 않고 '확인 필요'로 남긴다
 // - 이름은 같은데 번호가 다르면: 아무것도 쓰지 않고 '확인 필요'로 남긴다 (동명이인일 수 있어서)
 // - 없으면: 맨 아래 새 줄. 상태 재원, 입회일은 첫 등원일(없으면 제출일). 비어 있는 칸은 건드리지 않는다
-function syncRoster(v, now, sheet) {
+function syncRoster(v, now, no, sheet, logSheet) {
   const sh = sheet || SpreadsheetApp.openById(ROSTER_BOOK).getSheetByName(ROSTER_TAB);
   const names = sh.getRange(1, 1, sh.getMaxRows(), 1).getValues();
   let last = 1;
@@ -117,21 +170,51 @@ function syncRoster(v, now, sheet) {
   const today = Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd');
   if (hit.length === 1) {
     const row = hit[0], old = rows[row - 2];
-    const set = (col, val) => { if (val) sh.getRange(row, col).setValue(val); };
-    set(7, v.s_phone); set(8, v.s_school); set(9, v.s_grade); set(10, v.s_sex); set(14, v.s_addr); set(15, v.s_birth);
-    if (!String(old[3]).trim()) set(4, v.c_class);
-    if (!String(old[11]).trim()) set(12, v.c_first || today);
-    if (String(old[2]).trim() === '퇴원') { sh.getRange(row, 3).setValue('재원'); return '재등록 ' + row + '행 (퇴원→재원)'; }
-    return '갱신 ' + row + '행';
+    const text = x => Object.prototype.toString.call(x) === '[object Date]' ? Utilities.formatDate(x, 'Asia/Seoul', 'yyyy-MM-dd') : String(x).trim();
+    if (text(old[2]) === '퇴원') return '확인 필요: 퇴원생이 카드를 다시 냄 (' + row + '행, 원생 탭은 그대로)';
+    const fill = [], change = [];
+    [[7, '학생 휴대폰', v.s_phone], [8, '학교', v.s_school], [9, '학년', v.s_grade], [10, '성별', v.s_sex], [14, '주소', v.s_addr], [15, '생년월일', v.s_birth],
+      [4, '클래스1', v.c_class, true], [12, '입회일', v.c_first || today, true]].forEach(f => {
+      const was = text(old[f[0] - 1]);
+      if (!f[2] || was === f[2] || ((f[0] === 7 || f[0] === 15) && dg(was) === dg(f[2]))) return;
+      if (!was) fill.push({ col: f[0], name: f[1], val: f[2] }); else if (!f[3]) change.push({ col: f[0], name: f[1], val: f[2], was: was });
+    });
+    if (change.length) {   // 옛 값을 먼저 적는다. 못 적으면 여기서 멈추고 원생 탭은 그대로 둔다
+      const log = logSheet || logTab(), at = Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
+      const at0 = log.getLastRow() + 1, short = at0 + change.length - 1 - log.getMaxRows();
+      if (short > 0) log.insertRowsAfter(log.getMaxRows(), short + 100);
+      log.getRange(at0, 1, change.length, LOG_HEAD.length).setNumberFormat('@')
+        .setValues(change.map(f => [at, no, v.s_name, v.p_phone, String(row), f.name, f.was, f.val].map(plain)));
+      SpreadsheetApp.flush();
+    }
+    fill.concat(change).forEach(f => sh.getRange(row, f.col).setValue(plain(f.val)));
+    const list = a => a.map(f => f.name).join(', ');
+    return '갱신 ' + row + '행' + (change.length ? ' · 바뀐 칸: ' + list(change) : '') + (fill.length ? ' · 채운 칸: ' + list(fill) : '') +
+      (change.length || fill.length ? '' : ' · 달라진 것 없음');
   }
   if (hit.length > 1 || sameName.length) return '확인 필요: 같은 이름이 ' + sameName.join(', ') + '행에 있음';
   const row = last + 1;
   if (row > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 10);
   if (last >= 2) sh.getRange(last, 1, 1, 15).copyTo(sh.getRange(row, 1, 1, 15), { formatOnly: true });   // 윗줄 서식 그대로
   const vals = [v.s_name, v.p_phone, '재원', v.c_class, '', '', v.s_phone, v.s_school, v.s_grade, v.s_sex, '', v.c_first || today, '', v.s_addr, v.s_birth];
-  vals.forEach((x, i) => { if (x !== '') sh.getRange(row, i + 1).setValue(/^[=+\-@]/.test(String(x)) ? "'" + x : x); });
+  vals.forEach((x, i) => { if (x !== '') sh.getRange(row, i + 1).setValue(plain(x)); });
   return '추가 ' + row + '행';
 }
+
+// '원생 탭 바뀐 기록' 탭 (원장 전용 시트의 맨 뒤). 없으면 만든다
+function logTab() {
+  const book = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('BOOK_ID'));
+  return book.getSheetByName(LOG_TAB) || logHead(book.insertSheet(LOG_TAB, book.getSheets().length));
+}
+function logHead(sh) {
+  sh.getRange(1, 1, sh.getMaxRows(), LOG_HEAD.length).setNumberFormat('@');
+  sh.getRange(1, 1, 1, LOG_HEAD.length).setValues([LOG_HEAD]).setFontWeight('bold').setBackground('#FEF1E2');
+  sh.setFrozenRows(1);
+  return sh;
+}
+
+// 입력값이 시트 수식으로 돌지 않게 따옴표를 붙여 글자로 적는다
+function plain(x) { return typeof x === 'string' && /^\s*[=+\-@＝＋－＠]/.test(x) ? "'" + x : x; }
 
 // 휴대폰: 숫자 11자리 → 010-1234-5678. 아니면 빈칸
 function phone(x) {
@@ -315,10 +398,10 @@ function testPdf() {
   Logger.log(f.getUrl());
 }
 
-// 원생 탭 반영 시험: 원장 전용 시트에 임시 탭을 만들어 가짜 원생 두 명으로 돌려 보고 지운다 (통합관리는 건드리지 않음)
+// 원생 탭 반영 시험: 원장 전용 시트에 임시 탭 둘을 만들어 가짜 원생으로 돌려 보고 지운다 (통합관리·바뀐 기록 탭은 건드리지 않음)
 function testRoster() {
-  const book = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('BOOK_ID'));
-  const tmp = book.insertSheet('원생 탭 시험');
+  const book = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('BOOK_ID')), n = book.getSheets().length;
+  const tmp = book.insertSheet('원생 탭 시험', n), log = logHead(book.insertSheet('바뀐 기록 시험', n + 1));
   try {
     const blank = n => Array(n).fill('');
     tmp.getRange(1, 1, 3, 15).setValues([
@@ -327,14 +410,18 @@ function testRoster() {
       ['라마바', '010-3333-4444', '퇴원'].concat(blank(12))]);
     const base = { s_name: '사아자', s_birth: '2017-05-12', s_sex: '남', s_school: '구의초', s_grade: '초등3', s_phone: '', s_addr: '광진구 구의1동',
       p_phone: '010-7777-8888', c_class: '', c_first: '' };
-    const now = new Date();
-    Logger.log('새 원생: ' + syncRoster(base, now, tmp));
-    Logger.log('기존 원생: ' + syncRoster(Object.assign({}, base, { s_name: '가나다', p_phone: '010-1111-2222', s_grade: '초등6' }), now, tmp));
-    Logger.log('퇴원생 재등록: ' + syncRoster(Object.assign({}, base, { s_name: '라마바', p_phone: '01033334444' }), now, tmp));
-    Logger.log('동명이인: ' + syncRoster(Object.assign({}, base, { s_name: '가나다', p_phone: '010-9999-0000' }), now, tmp));
+    const now = new Date(), old = { s_name: '가나다', p_phone: '010-1111-2222', s_birth: '2015-12-14' };
+    const run = (what, v) => Logger.log(what + ': ' + syncRoster(Object.assign({}, base, v), now, 'REG-TEST-00', tmp, log));
+    run('새 원생', {});
+    run('기존 원생(학년·주소가 다름)', Object.assign({ s_grade: '초등6' }, old));
+    run('같은 카드를 한 번 더', Object.assign({ s_grade: '초등6' }, old));
+    run('수식이 든 주소', Object.assign({ s_grade: '초등6', s_addr: '=1+1' }, old));
+    run('퇴원생', { s_name: '라마바', p_phone: '01033334444' });
+    run('동명이인', { s_name: '가나다', p_phone: '010-9999-0000' });
     tmp.getRange(1, 1, tmp.getLastRow(), 15).getDisplayValues().forEach((r, i) => Logger.log((i + 1) + ': ' + r.join(' | ')));
+    log.getRange(1, 1, log.getLastRow(), LOG_HEAD.length).getDisplayValues().forEach((r, i) => Logger.log('기록 ' + (i + 1) + ': ' + r.join(' | ')));
   } finally {
-    book.deleteSheet(tmp);
+    book.deleteSheet(tmp); book.deleteSheet(log);
   }
 }
 

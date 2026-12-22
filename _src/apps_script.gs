@@ -9,66 +9,74 @@ const TAB = '명단Metadata';
 const REF_BOOK_ID = '1I1aI4I5FTgV6jH2TurtAYZt45jmIZKr-POmOguZE4t4';   // 스타랩 소개 링크 (원장 전용: 링크 값 | 소개한 분)
 // 명단Metadata 열: 번호 | 학생이름 | 학생 나이(해당년도 기준, 세는 나이) | 전화 번호 | 날짜(9월 30일) | 접근 경로 | 특이사항
 // 유입(2026-11-19 원장): 사이트가 방문 경로(p.src)를 같이 보내면 특이사항 끝에 '유입: …', 메일에 '유입 경로: …'로 적는다. 신청자가 적는 칸은 없다
+// 막는 장치(2026-12-22): 이름·학년은 수식으로 돌지 않게 글자로만 적는다. 신청이 몰리면(한 시간 HOUR_MAX·하루 DAY_MAX 초과) 상담인명부 대신
+//   원장 드라이브의 '스타랩 밀린 신청' 시트에 적고, 메일은 한 통으로 묶는다. 시트에 적혔으면 메일이 실패해도 신청한 분께는 '접수됨'으로 답한다
+// 고칠 때: 코드 전체 교체 → 저장 → setup 한 번 실행(권한 확인) → 배포 관리 → 연필 → 버전 '새 버전' → 배포 (주소 유지). 웹앱 주소를 열어 VER 확인
+
+const VER = '2026-12-22';
+const HOUR_MAX = 15, DAY_MAX = 40;        // 상담인명부에 바로 적는 신청 수 (보통 하루 0~3건)
+const SPILL_MAX = 2000;                   // 하루에 따로 적는 신청 수. 이것도 넘으면 화면에 전화번호 안내가 뜬다
+const SPILL_NAME = '스타랩 밀린 신청';
+const SPILL_HEAD = ['받은 시각', '학생이름', '학생 나이', '전화 번호', '날짜', '접근 경로', '특이사항'];
+const BUNDLE_MS = 3 * 60 * 60 * 1000;     // 몰릴 때 묶음 메일 간격
+
+function doGet() { return ContentService.createTextOutput('alive (홈페이지 신청 ' + VER + ')'); }
 
 function doPost(e) {
-  const lock = LockService.getScriptLock();
   try {
-    const p = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const raw = (e && e.postData && e.postData.contents) || '{}';
+    if (raw.length > 20000) return out({ ok: false, error: 'invalid' });
+    const p = JSON.parse(raw);
     if (p.website) return out({ ok: true });            // 자동 등록 차단용 숨은 칸
-    if (p.kind === 'bootcamp') return bootcamp(p, lock);   // 초등 로봇 부트캠프 신청 (bootcamp.html, 2026-12-06)
-    const v = {
-      name: clip(p.name, 30), grade: clip(p.grade, 10), phone: clip(p.phone, 13),
-      exp: clip(p.exp, 60), days: clip(p.days, 30), times: clip(p.times, 80), memo: clip(p.memo, 500),
-      ref: String(p.ref || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20), refname: clip(p.refname, 40)
-    };
-    if (!v.name || !v.grade || !/^01\d-?\d{3,4}-?\d{4}$/.test(v.phone) || !p.agree || !p.confirm) {
-      return out({ ok: false, error: 'invalid' });
-    }
-    v.refwho = who(v.ref);
-    const now = new Date();
-    const from = source(p.src, now);
-    const date = Utilities.formatDate(now, 'Asia/Seoul', 'M월 d일');
-    const note = ['홈페이지 샘플클래스 신청', v.grade, '경험: ' + v.exp, '가능 요일: ' + v.days, '희망 시간: ' + v.times]
-      .concat(v.memo ? ['남기신 말씀: ' + v.memo] : []).concat(intro(v) ? ['소개: ' + intro(v)] : []).concat(from ? ['유입: ' + from] : []).join(', ');
-
-    lock.waitLock(20000);
-    const sh = SpreadsheetApp.openById(BOOK_ID).getSheetByName(TAB);
-    sh.appendRow([nextNo(sh), v.name, age(v.grade), v.phone, date, '온라인문의', note]);
-    lock.releaseLock();
-
-    MailApp.sendEmail({
-      to: TO,
-      subject: '[홈페이지] ' + (intro(v) ? '소개 ' : '') + '샘플클래스 신청 - ' + v.name + ' (' + v.grade + ')',
-      name: '스타랩 광진점 홈페이지',
-      body: [
-        '광진점 홈페이지로 샘플클래스 신청이 들어왔습니다.',
-        '',
-        '학생 이름: ' + v.name,
-        '학년: ' + v.grade,
-        '보호자 연락처: ' + v.phone,
-        '코딩·로봇 경험: ' + v.exp,
-        '가능한 요일: ' + v.days,
-        '희망 시간대: ' + v.times,
-        '남기신 말씀: ' + (v.memo || '-'),
-        '소개해 주신 분: ' + (intro(v) || '-'),
-        '유입 경로: ' + (from || '-'),
-        '',
-        '신청 시각: ' + Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd HH:mm'),
-        '스타랩 통합관리 > 명단Metadata 맨 아래에 기록했습니다.'
-      ].join('\n')
-    });
-    return out({ ok: true });
+    return p.kind === 'bootcamp' ? bootcamp(p) : sample(p);   // 부트캠프: bootcamp.html, 2026-12-06
   } catch (err) {
-    try { lock.releaseLock(); } catch (x) {}
+    console.error(err && err.stack || err);
     return out({ ok: false, error: 'server' });
   }
 }
 
+// 샘플클래스 신청
+function sample(p) {
+  const v = {
+    name: cell(p.name, 30), grade: cell(p.grade, 10), phone: clip(p.phone, 13),
+    exp: clip(p.exp, 60), days: clip(p.days, 30), times: clip(p.times, 80), memo: clip(p.memo, 500),
+    ref: String(p.ref || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20), refname: clip(p.refname, 40)
+  };
+  if (!v.name || !v.grade || !/^01\d-?\d{3,4}-?\d{4}$/.test(v.phone) || !p.agree || !p.confirm) {
+    return out({ ok: false, error: 'invalid' });
+  }
+  v.refwho = who(v.ref);
+  const now = new Date();
+  const from = source(p.src, now);
+  const note = ['홈페이지 샘플클래스 신청', v.grade, '경험: ' + v.exp, '가능 요일: ' + v.days, '희망 시간: ' + v.times]
+    .concat(v.memo ? ['남기신 말씀: ' + v.memo] : []).concat(intro(v) ? ['소개: ' + intro(v)] : []).concat(from ? ['유입: ' + from] : []).join(', ');
+
+  return save(v, now, note, {
+    subject: '[홈페이지] ' + (intro(v) ? '소개 ' : '') + '샘플클래스 신청 - ' + v.name + ' (' + v.grade + ')',
+    body: [
+      '광진점 홈페이지로 샘플클래스 신청이 들어왔습니다.',
+      '',
+      '학생 이름: ' + v.name,
+      '학년: ' + v.grade,
+      '보호자 연락처: ' + v.phone,
+      '코딩·로봇 경험: ' + v.exp,
+      '가능한 요일: ' + v.days,
+      '희망 시간대: ' + v.times,
+      '남기신 말씀: ' + (v.memo || '-'),
+      '소개해 주신 분: ' + (intro(v) || '-'),
+      '유입 경로: ' + (from || '-'),
+      '',
+      '신청 시각: ' + Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd HH:mm'),
+      '스타랩 통합관리 > 명단Metadata 맨 아래에 기록했습니다.'
+    ].join('\n')
+  });
+}
+
 // 부트캠프 신청 (2026-12-06 원장): 샘플클래스와 같은 명단Metadata에 한 줄, 특이사항 앞에 '홈페이지 부트캠프 신청'.
 // 신청자가 고른 '알게 된 경로'(원장 "경로확인용 질문")와 사이트가 잡은 유입 경로를 둘 다 적는다
-function bootcamp(p, lock) {
+function bootcamp(p) {
   const v = {
-    name: clip(p.name, 30), school: clip(p.school, 20), grade: clip(p.grade, 10), phone: clip(p.phone, 13),
+    name: cell(p.name, 30), school: clip(p.school, 20), grade: cell(p.grade, 10), phone: clip(p.phone, 13),
     exp: clip(p.exp, 60), how: clip(p.how, 80), memo: clip(p.memo, 500),
     ref: String(p.ref || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20), refname: ''
   };
@@ -78,19 +86,11 @@ function bootcamp(p, lock) {
   v.refwho = who(v.ref);
   const now = new Date();
   const from = source(p.src, now);
-  const date = Utilities.formatDate(now, 'Asia/Seoul', 'M월 d일');
   const note = ['홈페이지 부트캠프 신청', v.school + ' ' + v.grade, '경험: ' + (v.exp || '-'), '알게 된 경로: ' + v.how]
     .concat(v.memo ? ['남기신 말씀: ' + v.memo] : []).concat(intro(v) ? ['소개: ' + intro(v)] : []).concat(from ? ['유입: ' + from] : []).join(', ');
 
-  lock.waitLock(20000);
-  const sh = SpreadsheetApp.openById(BOOK_ID).getSheetByName(TAB);
-  sh.appendRow([nextNo(sh), v.name, age(v.grade), v.phone, date, '온라인문의', note]);
-  lock.releaseLock();
-
-  MailApp.sendEmail({
-    to: TO,
+  return save(v, now, note, {
     subject: '[홈페이지] 부트캠프 신청 - ' + v.name + ' (' + v.school + ' ' + v.grade + ')',
-    name: '스타랩 광진점 홈페이지',
     body: [
       '광진점 홈페이지로 초등 로봇 부트캠프 신청이 들어왔습니다.',
       '',
@@ -107,7 +107,106 @@ function bootcamp(p, lock) {
       '스타랩 통합관리 > 명단Metadata 맨 아래에 기록했습니다.'
     ].join('\n')
   });
+}
+
+// 시트에 적고 메일로 알린다. 답은 시트에 적혔는지로만 정한다
+function save(v, now, note, mail) {
+  const props = PropertiesService.getScriptProperties();
+  const row = [v.name, age(v.grade), v.phone, Utilities.formatDate(now, 'Asia/Seoul', 'M월 d일'), '온라인문의', note];
+  let spill = null, t = { quiet: false, left: 0 };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const n = quota(props, now);
+    const here = n.hour < HOUR_MAX && n.day < DAY_MAX;
+    if (!here && n.spill >= SPILL_MAX) return out({ ok: false, error: 'busy' });
+    if (here) { n.hour++; n.day++; } else n.spill++;
+    props.setProperty('QUOTA', JSON.stringify(n));        // 먼저 센다. 여기서 막히면 적지 않고 실패로 답한다
+    if (here) {
+      const sh = SpreadsheetApp.openById(BOOK_ID).getSheetByName(TAB);
+      sh.appendRow([nextNo(sh)].concat(row).map(plain));
+    } else {
+      const sh = spillSheet(props);
+      sh.appendRow([Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd HH:mm')].concat(row).map(plain));
+      spill = { count: n.spill, url: sh.getParent().getUrl() };
+    }
+    SpreadsheetApp.flush();
+    try { t = tally(props, now, spill); } catch (err) { console.error(err && err.stack || err); }   // 이미 적었으니 여기서 막혀도 접수된 것
+  } finally {
+    lock.releaseLock();
+  }
+  if (!t.quiet) { try { notify(props, mail, spill, t.left); } catch (err) { console.error(err && err.stack || err); } }
   return out({ ok: true });
+}
+
+// 이번에 메일을 보낼지(quiet면 안 보냄)와, 메일로 아직 안 알린 '따로 적은 신청' 수(left). 잠금 안에서 정해 묶음 메일이 겹치지 않게 한다
+function tally(props, now, spill) {
+  if (spill) props.setProperty('SPILL_URL', spill.url);
+  const left = (Number(props.getProperty('SPILL_LEFT')) || 0) + (spill ? 1 : 0);
+  const quiet = !!spill && now.getTime() - (Number(props.getProperty('SPILL_MAIL')) || 0) < BUNDLE_MS;
+  if (quiet) props.setProperty('SPILL_LEFT', String(left));
+  else {
+    if (spill) props.setProperty('SPILL_MAIL', String(now.getTime()));
+    if (left) props.deleteProperty('SPILL_LEFT');
+  }
+  return { quiet: quiet, left: left };
+}
+
+// 이번 시간·오늘 적은 수. 시간이나 날이 바뀌면 0부터
+function quota(props, now) {
+  const h = Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd HH'), d = h.slice(0, 10);
+  const saved = props.getProperty('QUOTA') || '{}';       // 읽지 못하면 그대로 실패시킨다 (세지 못한 채 받지 않는다)
+  let n = {};
+  try { n = JSON.parse(saved) || {}; } catch (e) {}
+  const same = n.d === d;
+  return { h: h, d: d, hour: n.h === h ? Number(n.hour) || 0 : 0, day: same ? Number(n.day) || 0 : 0, spill: same ? Number(n.spill) || 0 : 0 };
+}
+
+// '스타랩 밀린 신청' 시트. 없거나 지워졌으면 원장 드라이브에 새로 만든다. 잠깐 안 열리는 것이면 새로 만들지 않고 실패시킨다 (시트가 여러 개로 갈리지 않게)
+function spillSheet(props) {
+  const id = props.getProperty('SPILL_ID');
+  if (id) {
+    try { return SpreadsheetApp.openById(id).getSheets()[0]; } catch (e) {
+      if (!/permission|not found|missing|deleted|권한|찾을 수 없|삭제/i.test(String(e && e.message))) throw e;
+    }
+  }
+  const book = SpreadsheetApp.create(SPILL_NAME), sh = book.getSheets()[0];
+  sh.getRange(1, 1, sh.getMaxRows(), SPILL_HEAD.length).setNumberFormat('@');
+  sh.getRange(1, 1, 1, SPILL_HEAD.length).setValues([SPILL_HEAD]).setFontWeight('bold');
+  sh.setFrozenRows(1);
+  props.setProperty('SPILL_ID', book.getId());
+  return sh;
+}
+
+// 메일. 몰릴 때는 3시간에 한 통. 그사이 따로 적은 신청이나 못 나간 메일이 있었으면 다음 메일 첫머리에 적는다
+function notify(props, mail, spill, left) {
+  const miss = Number(props.getProperty('MAIL_MISS')) || 0, head = [];
+  if (miss) head.push('앞서 메일이 나가지 못한 신청이 ' + miss + '건 있습니다. 상담인명부 맨 아래를 확인해 주세요.');
+  if (spill) {
+    mail = {
+      subject: '[홈페이지] 신청이 몰리고 있습니다 - 따로 적은 신청 ' + left + '건',
+      body: [
+        '홈페이지 신청이 한 시간 ' + HOUR_MAX + '건 또는 하루 ' + DAY_MAX + '건을 넘어, 넘은 신청은 상담인명부 대신 따로 적고 있습니다.',
+        '',
+        '지난번에 알린 뒤 따로 적은 신청: ' + left + '건 (오늘 모두 ' + spill.count + '건)',
+        '\'' + SPILL_NAME + '\' 시트: ' + spill.url,
+        '',
+        '진짜 신청이 섞여 있을 수 있으니 확인해 주세요. 신청한 분께는 접수된 것으로 보입니다.',
+        '몰리는 동안 이 메일은 3시간에 한 번만 보냅니다. 그사이에도 더 적힐 수 있으니 오늘 안에 시트를 한 번 더 봐 주세요.'
+      ].join('\n')
+    };
+  } else if (left) {
+    head.push('신청이 몰렸을 때 따로 적어 둔 신청이 ' + left + '건 더 있습니다: ' + (props.getProperty('SPILL_URL') || SPILL_NAME));
+  }
+  try {
+    MailApp.sendEmail({ to: TO, subject: mail.subject, name: '스타랩 광진점 홈페이지', body: head.concat(head.length ? [''] : [], mail.body).join('\n') });
+  } catch (err) {
+    console.error(err && err.stack || err);
+    if (left) props.setProperty('SPILL_LEFT', String((Number(props.getProperty('SPILL_LEFT')) || 0) + left));
+    if (spill) props.deleteProperty('SPILL_MAIL'); else props.setProperty('MAIL_MISS', String(miss + 1));
+    return;
+  }
+  if (miss) props.deleteProperty('MAIL_MISS');
 }
 
 // 소개: 소개 링크로 왔으면 '소개한 분 (링크 값)', 직접 적었으면 적은 이름
@@ -208,6 +307,10 @@ function nextNo(sh) {
 }
 
 function clip(s, n) { return String(s || '').replace(/[\r\n]+/g, ' ').trim().slice(0, n); }
+// 시트 칸에 그대로 들어가는 값(이름·학년): 맨 앞의 = + - @ 를 떼어 수식이 되지 않게
+function cell(s, n) { return clip(s, n).replace(/^[\s=+\-@＝＋－＠]+/, ''); }
+// 그래도 남은 것이 있으면 따옴표를 붙여 글자로 적는다
+function plain(x) { return typeof x === 'string' && /^\s*[=+\-@＝＋－＠]/.test(x) ? "'" + x : x; }
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 // 처음 한 번 실행: 권한 허용 확인 (시트에는 아무것도 쓰지 않음)
@@ -215,4 +318,5 @@ function setup() {
   const sh = SpreadsheetApp.openById(BOOK_ID).getSheetByName(TAB);
   Logger.log('명단Metadata 마지막 줄: ' + sh.getLastRow() + ', 다음 번호: ' + nextNo(sh));
   Logger.log('메일 남은 하루 발송량: ' + MailApp.getRemainingDailyQuota());
+  Logger.log('오늘 적은 수: ' + JSON.stringify(quota(PropertiesService.getScriptProperties(), new Date())));
 }
