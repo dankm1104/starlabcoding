@@ -48,7 +48,7 @@ window.SL_SRC=o})();
    PICTURE: 드로잉 봇 실제 영상(광고별로 부트캠프 영상, 유치부 사진).
    COLOUR and TYPE: 홈페이지 그대로. 흰 바탕, 먹색 글자, 스타랩 주황 하나, 모래색 띠. Pretendard.
    LAYOUT: 폰 한 줄. 첫 화면 → 학년 → 수업 장면 → 샘플클래스 → 실적·오시는 길 → 신청서, 아래 전화·신청 띠 고정. */
-:root{color-scheme:light;--ink:#1C1C1E;--g5:rgba(28,28,30,.58);--line:rgba(28,28,30,.1);--sand:#F6F5F4;--o:#F7941E;--oh:#FFA43C;--oi:#A65605;--tint:#FEF1E2;
+:root{color-scheme:light;--ink:#1C1C1E;--g5:rgba(28,28,30,.66);--line:rgba(28,28,30,.1);--sand:#F6F5F4;--o:#F7941E;--oh:#FFA43C;--oi:#A65605;--tint:#FEF1E2;
   --sans:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;background:#E9E7E4;scroll-padding-top:64px}
@@ -108,7 +108,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--o);outline-offset:3
 .tiles .tag{left:8px;top:8px;bottom:auto;font-size:11.5px;padding:3px 7px;border-radius:6px}
 .tiles figcaption{font-size:14px;font-weight:500}
 
-.spic{width:calc(100% + 40px);margin:-36px -20px 20px;aspect-ratio:390/240;object-fit:cover}
+#homeLink{display:inline-block;padding:14px 0;margin:-14px 0}
+.spic{width:calc(100% + 40px);max-width:none;margin:-36px -20px 20px;aspect-ratio:390/240;object-fit:cover}
 .facts{margin:16px 0 0;border-top:1px solid var(--line)}
 .facts div{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .facts dt{width:56px;flex:none;font-size:14px;color:var(--g5)}
@@ -266,7 +267,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--o);outline-offset:3
     <h3>오시는 길</h3>
     <p>서울특별시 광진구 광나루로 602 대한빌딩 2층 201호 (구의동)</p>
     <p class="s">올림픽대로 북단사거리 아트박스 건물 2층, 양진초·양진중 인근<br>광장자이아파트 버스정류장 도보 1분, 건물 유료주차 가능</p>
-    <p class="s">화~금 13:00~20:30 · 토 10:00~17:00 · 일 13:00~17:00 · 월 휴무</p>
+    <p class="s">화~금 13:00~20:30 · 토 10:00~17:00 · 일 13:00~17:00 · 월&nbsp;휴무</p>
     <div class="maps"><a href="https://place.map.kakao.com/1836797483" data-map="kakao">카카오맵</a><a href="https://map.naver.com/p/entry/place/1851033882" data-map="naver">네이버 지도</a></div>
   </div>
 </section>

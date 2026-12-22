@@ -210,7 +210,7 @@ def nexts(a, b):
 
 def band():
     return (f'<section class="band"><div class="cols"><div class="head appear"><p class="eye">샘플클래스</p>'
-            f'<h2 class="h2">처음이라면<br>샘플클래스로 먼저 경험해 보세요</h2>'
+            f'<h2 class="h2">처음이라면<br>샘플클래스로 먼저&nbsp;경험해&nbsp;보세요</h2>'
             f'<p class="sub">정규수업과 같은 교구와 방식으로<br>작품 하나를 직접 완성해 봅니다.</p>'
             f'{btns(pill("샘플클래스 신청", "#sample", "white"), pill("전화 02-444-1854", "tel:024441854", "line"))}</div></div></section>')
 
@@ -225,7 +225,7 @@ def roadmap():
     return f'<div class="map" id="map">{cols}{prep}</div>'
 
 CSS = UI_CSS + r'''
-:root{--ink:#1C1C1E;--g5:rgba(28,28,30,.56);--g3:rgba(28,28,30,.3);--line:rgba(28,28,30,.1);--sand:#F6F5F4;--o:#F7941E;--oh:#FFA43C;--oi:#A65605;--em:#EE8410;--tint:#FEF1E2;
+:root{--ink:#1C1C1E;--g5:rgba(28,28,30,.66);--g3:rgba(28,28,30,.3);--line:rgba(28,28,30,.1);--sand:#F6F5F4;--o:#F7941E;--oh:#FFA43C;--oi:#A65605;--em:#EE8410;--tint:#FEF1E2;
   --s1:#FEF1E2;--s2:#FDDDB8;--s3:#FBC489;--s4:#F9AB57;--s5:#F7941E;--s6:#D97A12;--s7:#A65605;
   --ease:cubic-bezier(.83,0,.17,1);--easeOut:cubic-bezier(.16,1,.3,1);
   --sans:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color-scheme:light}
@@ -394,7 +394,7 @@ section{padding-block:100px}
 .device img{width:100%;aspect-ratio:16/8;object-fit:cover}
 .five{display:grid;grid-template-columns:repeat(5,1fr);margin-top:16px;border-radius:16px;overflow:hidden}
 .five div{padding:20px;display:flex;flex-direction:column;gap:4px}
-.five b{font-weight:600}.five i{font-style:normal;font-size:12.5px;color:rgba(28,28,30,.6)}
+.five b{font-weight:600}.five i{font-style:normal;font-size:12.5px;color:rgba(28,28,30,.82)}
 .five span{font-size:14px;color:rgba(28,28,30,.85)}
 .five .f5{background:var(--s5)}
 .five-p{text-align:center;max-width:40rem;margin:28px auto 0;color:var(--g5)}
@@ -541,8 +541,8 @@ footer .copy{grid-column:1/-1;display:flex;justify-content:space-between;color:v
 .st b{font-size:15px;font-weight:600}
 .blk{display:flex;flex-direction:column;gap:4px;border-radius:12px;padding:14px 16px;min-height:84px;line-height:1.35;transition:transform .25s var(--easeOut),box-shadow .25s}
 a.blk:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(28,28,30,.08)}
-.blk strong{font-size:15px;font-weight:600}.blk small{font-size:13px;color:rgba(28,28,30,.68)}
-.blk.s7 small{color:rgba(255,255,255,.85)}
+.blk strong{font-size:15px;font-weight:600}.blk small{font-size:13px;color:rgba(28,28,30,.86)}
+.blk.s6 small{color:var(--ink)}.blk.s7 small{color:#fff}
 .blk.xo{background:var(--sand);min-height:0}
 .blk.prepbar{grid-column:2/6;background:transparent;outline:1.5px dashed rgba(28,28,30,.32);outline-offset:-1.5px;min-height:0;flex-direction:row;align-items:baseline;gap:12px;margin-top:6px}
 .js .map .blk{opacity:0;transform:translateY(12px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:calc(var(--d,0)*.08s)}
@@ -789,7 +789,7 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
 /* 부트캠프 안내 띠·메뉴·팝업 (2026-12-08 원장 "1,3번 같이 들어간다") */
 .bcbar{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;background:var(--ink);color:#fff;font-size:15px;line-height:1.4;padding:11px 20px;text-align:center}
 .bcbar b{font-weight:700}.bcbar .d{opacity:.85}.bcbar .go{color:var(--o);font-weight:700}.bcbar .s{display:none}
-.nav a.bc,.mnav a.bc{color:var(--em);font-weight:600}
+.nav a.bc,.mnav a.bc{color:var(--oi);font-weight:600}
 .bcpop{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
 .bcpop[hidden]{display:none}
 .bcpop .bcard{width:min(380px,84vw,calc((88vh - 50px) / @@BCR@@));background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -798,6 +798,18 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
 .bcpop .brow button{flex:1;background:none;border:0;padding:14px 0;font:inherit;font-size:14px;color:var(--g5);cursor:pointer}
 .bcpop .brow button+button{border-left:1px solid var(--line);color:var(--ink);font-weight:700}
 @media (max-width:700px){.bcbar{font-size:13px;gap:10px;padding:10px 14px}.bcbar .l{display:none}.bcbar .s{display:inline}}
+/* 폰: 손가락으로 누르는 곳은 44px (12/22 점검) */
+@media (max-width:980px){
+  .menu{width:44px;height:44px;margin-right:-8px}
+  .top .pill{height:44px;padding:0 16px}
+  .brand{min-height:44px}
+}
+@media (max-width:700px){
+  .btns .pill,.maps .pill,.aside .pill{height:44px;padding:0 20px;font-size:15px}
+  .bcbar{min-height:44px}
+  footer .col{gap:0}footer .col a{display:flex;align-items:center;min-height:44px}footer .col p:not(.fh){margin-bottom:8px}
+  .crumb a,.source a{display:inline-block;padding:12px 0;margin:-12px 0}
+}
 @media (prefers-reduced-motion:reduce){.mq-t{animation:none;flex-wrap:wrap;width:auto;justify-content:center}.mq-t .lg:nth-child(n+11){display:none}.view.on{animation:none}.js .appear,.js .trackbox .bar,.js .bubble,.js .h1 .w{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}}
 '''
 
@@ -1121,7 +1133,7 @@ def home():
 </div></section>
 
 <section class="proofsec" style="padding-top:16px"><div class="cols">
-  {photo_card('', 'hero.jpg', '대회·실적', '7년 연속 전국대회 수상<br>10회 이상 세계대회 진출', '2025 로보텍스·MRC 코리아 인터내셔널 대회에 출전한 스타랩 선수단', '대회·실적 보기', '#record', 'center 62%')}
+  {photo_card('', 'hero.jpg', '대회·실적', '7년 연속 전국대회 수상<br>세계대회 진출 10회', '2025 로보텍스·MRC 코리아 인터내셔널 대회에 출전한 스타랩 선수단', '대회·실적 보기', '#record', 'center 62%')}
 </div></section>
 
 <section class="hmethod"><div class="cols">
@@ -1355,7 +1367,7 @@ def sample():
     return f'''
 <div class="view" data-view="sample" data-title="샘플클래스 신청 · 스타랩코딩학원 광진점">
 <section class="phero"><div class="cols">
-  {phero('샘플클래스', '처음이라면<br>샘플클래스로 먼저 경험해 보세요', '신청을 남겨 주시면 확인 후 전화로 수업 시간을 안내해 드립니다.')}
+  {phero('샘플클래스', '처음이라면<br>샘플클래스로 먼저&nbsp;경험해&nbsp;보세요', '신청을 남겨 주시면 확인 후 전화로 수업 시간을 안내해 드립니다.')}
 </div></section>
 <section style="padding-top:0"><div class="cols"><div class="apply appear"><div class="formcard">{form}</div>{aside}</div></div></section>
 <section id="faq" style="padding-top:40px;scroll-margin-top:56px"><div class="cols">

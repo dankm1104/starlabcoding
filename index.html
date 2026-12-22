@@ -294,7 +294,7 @@ window.SL_SRC=o})();</script>
 .plist b{font-size:2.6cqw;font-weight:700;display:block}.plist small{font-size:1.9cqw;color:#5E5F63}
 .plist span{font-size:1.8cqw;font-weight:600;color:#A65605;background:#FEF1E2;border-radius:3cqw;padding:.5cqw 1.6cqw}
 
-:root{--ink:#1C1C1E;--g5:rgba(28,28,30,.56);--g3:rgba(28,28,30,.3);--line:rgba(28,28,30,.1);--sand:#F6F5F4;--o:#F7941E;--oh:#FFA43C;--oi:#A65605;--em:#EE8410;--tint:#FEF1E2;
+:root{--ink:#1C1C1E;--g5:rgba(28,28,30,.66);--g3:rgba(28,28,30,.3);--line:rgba(28,28,30,.1);--sand:#F6F5F4;--o:#F7941E;--oh:#FFA43C;--oi:#A65605;--em:#EE8410;--tint:#FEF1E2;
   --s1:#FEF1E2;--s2:#FDDDB8;--s3:#FBC489;--s4:#F9AB57;--s5:#F7941E;--s6:#D97A12;--s7:#A65605;
   --ease:cubic-bezier(.83,0,.17,1);--easeOut:cubic-bezier(.16,1,.3,1);
   --sans:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color-scheme:light}
@@ -463,7 +463,7 @@ section{padding-block:100px}
 .device img{width:100%;aspect-ratio:16/8;object-fit:cover}
 .five{display:grid;grid-template-columns:repeat(5,1fr);margin-top:16px;border-radius:16px;overflow:hidden}
 .five div{padding:20px;display:flex;flex-direction:column;gap:4px}
-.five b{font-weight:600}.five i{font-style:normal;font-size:12.5px;color:rgba(28,28,30,.6)}
+.five b{font-weight:600}.five i{font-style:normal;font-size:12.5px;color:rgba(28,28,30,.82)}
 .five span{font-size:14px;color:rgba(28,28,30,.85)}
 .five .f5{background:var(--s5)}
 .five-p{text-align:center;max-width:40rem;margin:28px auto 0;color:var(--g5)}
@@ -610,8 +610,8 @@ footer .copy{grid-column:1/-1;display:flex;justify-content:space-between;color:v
 .st b{font-size:15px;font-weight:600}
 .blk{display:flex;flex-direction:column;gap:4px;border-radius:12px;padding:14px 16px;min-height:84px;line-height:1.35;transition:transform .25s var(--easeOut),box-shadow .25s}
 a.blk:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(28,28,30,.08)}
-.blk strong{font-size:15px;font-weight:600}.blk small{font-size:13px;color:rgba(28,28,30,.68)}
-.blk.s7 small{color:rgba(255,255,255,.85)}
+.blk strong{font-size:15px;font-weight:600}.blk small{font-size:13px;color:rgba(28,28,30,.86)}
+.blk.s6 small{color:var(--ink)}.blk.s7 small{color:#fff}
 .blk.xo{background:var(--sand);min-height:0}
 .blk.prepbar{grid-column:2/6;background:transparent;outline:1.5px dashed rgba(28,28,30,.32);outline-offset:-1.5px;min-height:0;flex-direction:row;align-items:baseline;gap:12px;margin-top:6px}
 .js .map .blk{opacity:0;transform:translateY(12px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:calc(var(--d,0)*.08s)}
@@ -858,7 +858,7 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
 /* 부트캠프 안내 띠·메뉴·팝업 (2026-12-08 원장 "1,3번 같이 들어간다") */
 .bcbar{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;background:var(--ink);color:#fff;font-size:15px;line-height:1.4;padding:11px 20px;text-align:center}
 .bcbar b{font-weight:700}.bcbar .d{opacity:.85}.bcbar .go{color:var(--o);font-weight:700}.bcbar .s{display:none}
-.nav a.bc,.mnav a.bc{color:var(--em);font-weight:600}
+.nav a.bc,.mnav a.bc{color:var(--oi);font-weight:600}
 .bcpop{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
 .bcpop[hidden]{display:none}
 .bcpop .bcard{width:min(380px,84vw,calc((88vh - 50px) / 1.4145));background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -867,6 +867,18 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
 .bcpop .brow button{flex:1;background:none;border:0;padding:14px 0;font:inherit;font-size:14px;color:var(--g5);cursor:pointer}
 .bcpop .brow button+button{border-left:1px solid var(--line);color:var(--ink);font-weight:700}
 @media (max-width:700px){.bcbar{font-size:13px;gap:10px;padding:10px 14px}.bcbar .l{display:none}.bcbar .s{display:inline}}
+/* 폰: 손가락으로 누르는 곳은 44px (12/22 점검) */
+@media (max-width:980px){
+  .menu{width:44px;height:44px;margin-right:-8px}
+  .top .pill{height:44px;padding:0 16px}
+  .brand{min-height:44px}
+}
+@media (max-width:700px){
+  .btns .pill,.maps .pill,.aside .pill{height:44px;padding:0 20px;font-size:15px}
+  .bcbar{min-height:44px}
+  footer .col{gap:0}footer .col a{display:flex;align-items:center;min-height:44px}footer .col p:not(.fh){margin-bottom:8px}
+  .crumb a,.source a{display:inline-block;padding:12px 0;margin:-12px 0}
+}
 @media (prefers-reduced-motion:reduce){.mq-t{animation:none;flex-wrap:wrap;width:auto;justify-content:center}.mq-t .lg:nth-child(n+11){display:none}.view.on{animation:none}.js .appear,.js .trackbox .bar,.js .bubble,.js .h1 .w{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -903,7 +915,7 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
 </div></section>
 
 <section class="proofsec" style="padding-top:16px"><div class="cols">
-  <div class="proof appear" style="background-image:url(img/d/hero.jpg);background-position:center 62%"><div class="pt"><p class="eye">대회·실적</p><h3>7년 연속 전국대회 수상<br>10회 이상 세계대회 진출</h3><p class="cap">2025 로보텍스·MRC 코리아 인터내셔널 대회에 출전한 스타랩 선수단</p><div class="btns"><a class="pill " href="#sample">샘플클래스 신청</a><a class="pill white" href="#record">대회·실적 보기<span class="ar" aria-hidden="true">→</span></a></div></div></div>
+  <div class="proof appear" style="background-image:url(img/d/hero.jpg);background-position:center 62%"><div class="pt"><p class="eye">대회·실적</p><h3>7년 연속 전국대회 수상<br>세계대회 진출 10회</h3><p class="cap">2025 로보텍스·MRC 코리아 인터내셔널 대회에 출전한 스타랩 선수단</p><div class="btns"><a class="pill " href="#sample">샘플클래스 신청</a><a class="pill white" href="#record">대회·실적 보기<span class="ar" aria-hidden="true">→</span></a></div></div></div>
 </div></section>
 
 <section class="hmethod"><div class="cols">
@@ -913,7 +925,7 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
   <div class="center appear"><div class="btns"><a class="pill ghost" href="#curriculum">커리큘럼 보기<span class="ar" aria-hidden="true">→</span></a></div></div>
 </div></section>
 
-<section class="band"><div class="cols"><div class="head appear"><p class="eye">샘플클래스</p><h2 class="h2">처음이라면<br>샘플클래스로 먼저 경험해 보세요</h2><p class="sub">정규수업과 같은 교구와 방식으로<br>작품 하나를 직접 완성해 봅니다.</p><div class="btns"><a class="pill white" href="#sample">샘플클래스 신청</a><a class="pill line" href="tel:024441854">전화 02-444-1854</a></div></div></div></section>
+<section class="band"><div class="cols"><div class="head appear"><p class="eye">샘플클래스</p><h2 class="h2">처음이라면<br>샘플클래스로 먼저&nbsp;경험해&nbsp;보세요</h2><p class="sub">정규수업과 같은 교구와 방식으로<br>작품 하나를 직접 완성해 봅니다.</p><div class="btns"><a class="pill white" href="#sample">샘플클래스 신청</a><a class="pill line" href="tel:024441854">전화 02-444-1854</a></div></div></div></section>
 </div>
 
 <div class="view" data-view="curriculum" data-title="커리큘럼 · 스타랩코딩학원 광진점">
@@ -932,7 +944,7 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
   <div class="five appear"><div class="f1" style="background:var(--s1)"><i>Engage</i><b>도입</b><span>오늘의 미션과 질문으로 수업을 엽니다</span></div><div class="f2" style="background:var(--s2)"><i>Explore</i><b>탐색</b><span>직접 만들고 코딩하며 답을 찾아봅니다</span></div><div class="f3" style="background:var(--s3)"><i>Explain</i><b>설명</b><span>왜 그렇게 움직였는지 원리를 정리합니다</span></div><div class="f4" style="background:var(--s4)"><i>Elaborate</i><b>확장</b><span>배운 원리를 더 어려운 미션에 적용합니다</span></div><div class="f5" style="background:var(--s5)"><i>Evaluate</i><b>평가</b><span>결과를 돌아보고 다음 목표를 정합니다</span></div></div>
 </div></section>
 <section class="next"><div class="cols"><p class="lbl appear">이어서 보기</p><div class="nxs"><a class="nx appear" href="#record"><span class="eye">대회·실적</span><b>실적으로 증명합니다</b><span class="nx-b"><span>출전 대회와 대회별 수상·진출 기록</span><i aria-hidden="true">→</i></span></a><a class="nx appear" href="#stories"><span class="eye">학원 소식</span><b>상담에서 자주 받는 질문과 수업 이야기</b><span class="nx-b"><span>학원 블로그 글 모음</span><i aria-hidden="true">→</i></span></a></div></div></section>
-<section class="band"><div class="cols"><div class="head appear"><p class="eye">샘플클래스</p><h2 class="h2">처음이라면<br>샘플클래스로 먼저 경험해 보세요</h2><p class="sub">정규수업과 같은 교구와 방식으로<br>작품 하나를 직접 완성해 봅니다.</p><div class="btns"><a class="pill white" href="#sample">샘플클래스 신청</a><a class="pill line" href="tel:024441854">전화 02-444-1854</a></div></div></div></section>
+<section class="band"><div class="cols"><div class="head appear"><p class="eye">샘플클래스</p><h2 class="h2">처음이라면<br>샘플클래스로 먼저&nbsp;경험해&nbsp;보세요</h2><p class="sub">정규수업과 같은 교구와 방식으로<br>작품 하나를 직접 완성해 봅니다.</p><div class="btns"><a class="pill white" href="#sample">샘플클래스 신청</a><a class="pill line" href="tel:024441854">전화 02-444-1854</a></div></div></div></section>
 </div>
 
 <div class="view" data-view="record" data-title="대회·실적 · 스타랩코딩학원 광진점">
@@ -958,7 +970,7 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
   <div class="more appear"><div class="yr"><b>2026</b><ul><li><b>청소년 로보틱스 챌린지 <small>· 기초트랙</small></b><span>장려상</span></li><li><b>로보텍스 전국대회 <small>· 로봇 스모 1kg, 포크레이스</small></b><span>세계대회 진출권 3팀</span></li><li><b>한국코드페어 <small>· SW공모전</small></b><span>본선 진출</span></li><li><b>교내 과학발명품경진대회 <small>· 3개 학교</small></b><span>3명 수상</span></li></ul></div><div class="yr"><b>2025</b><ul><li><b>로보텍스 전국대회 <small>· 로봇 스모 1kg</small></b><span>4위, 장려상 3팀 (세계대회 진출권)</span></li><li><b>청소년 IT 경시대회 <small>· 파이썬 부문</small></b><span>동상, 장려상</span></li><li><b>FLL 전국대회 <small>· 익스플로어</small></b><span>Innovative Idea Award, Effective Solution Award</span></li><li><b>한국코드페어 <small>· SW공모전</small></b><span>본선 진출</span></li><li><b>NYPC</b><span>본선 진출</span></li><li><b>교내 과학발명품경진대회 <small>· 4개 학교</small></b><span>5명 수상</span></li></ul></div><div class="yr"><b>2024</b><ul><li><b>로보텍스 전국대회 <small>· 로봇 스모 1kg</small></b><span>Best Team Award 2팀 (월드·아시아 챔피언십 진출권)</span></li><li><b>임베디드 SW 경진대회 <small>· 메이커 히어로즈</small></b><span>장려상, 아이디어상, 입선</span></li><li><b>FLL 전국대회 <small>· 익스플로어</small></b><span>Excellent PT Award, Effective Solution Award, Innovative Idea Award</span></li><li><b>FLL 퓨처 디자이너</b><span>Creator Award</span></li><li><b>교내 과학발명품경진대회 <small>· 2개 학교</small></b><span>3명 수상</span></li></ul></div><div class="yr"><b>2023</b><ul><li><b>WRO 코리아 오픈 <small>· 프렌드십 챌린지</small></b><span>동상, 장려상 2팀</span></li><li><b>임베디드 SW 경진대회 <small>· 주니어 메이커</small></b><span>우수상, 특별상</span></li></ul></div><div class="yr"><b>2022</b><ul><li><b>FLL 전국대회 <small>· 익스플로어</small></b><span>Smart Solution Award (세계대회 진출권), Excellent PT Award</span></li></ul></div><div class="yr"><b>2021</b><ul><li><b>FLL 전국대회 <small>· 챌린지</small></b><span>Rising Star Award 신인상 (세계대회 진출권)</span></li><li><b>FLL 전국대회 <small>· 익스플로어</small></b><span>Best Teamwork, Brilliant Story, Innovative Research Award</span></li></ul></div><div class="yr"><b>2020</b><ul><li><b>FLL 전국대회 <small>· 주니어</small></b><span>Smart Solution, Brilliant Story, Outstanding Building Award</span></li></ul></div></div>
 </div></section>
 <section class="next"><div class="cols"><p class="lbl appear">이어서 보기</p><div class="nxs"><a class="nx appear" href="#stories"><span class="eye">학원 소식</span><b>상담에서 자주 받는 질문과 수업 이야기</b><span class="nx-b"><span>학원 블로그 글 모음</span><i aria-hidden="true">→</i></span></a><a class="nx appear" href="#curriculum"><span class="eye">커리큘럼</span><b>유치부터 대입까지 끊김 없는 로드맵</b><span class="nx-b"><span>유치부부터 고등부까지 단계별 과정과 선택 과정</span><i aria-hidden="true">→</i></span></a></div></div></section>
-<section class="band"><div class="cols"><div class="head appear"><p class="eye">샘플클래스</p><h2 class="h2">처음이라면<br>샘플클래스로 먼저 경험해 보세요</h2><p class="sub">정규수업과 같은 교구와 방식으로<br>작품 하나를 직접 완성해 봅니다.</p><div class="btns"><a class="pill white" href="#sample">샘플클래스 신청</a><a class="pill line" href="tel:024441854">전화 02-444-1854</a></div></div></div></section>
+<section class="band"><div class="cols"><div class="head appear"><p class="eye">샘플클래스</p><h2 class="h2">처음이라면<br>샘플클래스로 먼저&nbsp;경험해&nbsp;보세요</h2><p class="sub">정규수업과 같은 교구와 방식으로<br>작품 하나를 직접 완성해 봅니다.</p><div class="btns"><a class="pill white" href="#sample">샘플클래스 신청</a><a class="pill line" href="tel:024441854">전화 02-444-1854</a></div></div></div></section>
 </div>
 
 <div class="view" data-view="stories" data-title="학원 소식 · 스타랩코딩학원 광진점">
@@ -974,12 +986,12 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
   <p class="center"><a class="pill ghost" href="posts/">전체 글 보기<span class="ar" aria-hidden="true">→</span></a></p>
 </div></section>
 <section class="next"><div class="cols"><p class="lbl appear">이어서 보기</p><div class="nxs"><a class="nx appear" href="#curriculum"><span class="eye">커리큘럼</span><b>유치부터 대입까지 끊김 없는 로드맵</b><span class="nx-b"><span>유치부부터 고등부까지 단계별 과정과 선택 과정</span><i aria-hidden="true">→</i></span></a><a class="nx appear" href="#record"><span class="eye">대회·실적</span><b>실적으로 증명합니다</b><span class="nx-b"><span>출전 대회와 대회별 수상·진출 기록</span><i aria-hidden="true">→</i></span></a></div></div></section>
-<section class="band"><div class="cols"><div class="head appear"><p class="eye">샘플클래스</p><h2 class="h2">처음이라면<br>샘플클래스로 먼저 경험해 보세요</h2><p class="sub">정규수업과 같은 교구와 방식으로<br>작품 하나를 직접 완성해 봅니다.</p><div class="btns"><a class="pill white" href="#sample">샘플클래스 신청</a><a class="pill line" href="tel:024441854">전화 02-444-1854</a></div></div></div></section>
+<section class="band"><div class="cols"><div class="head appear"><p class="eye">샘플클래스</p><h2 class="h2">처음이라면<br>샘플클래스로 먼저&nbsp;경험해&nbsp;보세요</h2><p class="sub">정규수업과 같은 교구와 방식으로<br>작품 하나를 직접 완성해 봅니다.</p><div class="btns"><a class="pill white" href="#sample">샘플클래스 신청</a><a class="pill line" href="tel:024441854">전화 02-444-1854</a></div></div></div></section>
 </div>
 
 <div class="view" data-view="sample" data-title="샘플클래스 신청 · 스타랩코딩학원 광진점">
 <section class="phero"><div class="cols">
-  <div class="head"><p class="eye">샘플클래스</p><h2 class="h1"><span class="w" style="--k:0">처음이라면</span> <br> <span class="w" style="--k:1">샘플클래스로</span> <span class="w" style="--k:2">먼저</span> <span class="w" style="--k:3">경험해</span> <span class="w" style="--k:4">보세요</span></h2><p class="sub">신청을 남겨 주시면 확인 후 전화로 수업 시간을 안내해 드립니다.</p></div>
+  <div class="head"><p class="eye">샘플클래스</p><h2 class="h1"><span class="w" style="--k:0">처음이라면</span> <br> <span class="w" style="--k:1">샘플클래스로</span> <span class="w" style="--k:2">먼저&nbsp;경험해&nbsp;보세요</span></h2><p class="sub">신청을 남겨 주시면 확인 후 전화로 수업 시간을 안내해 드립니다.</p></div>
 </div></section>
 <section style="padding-top:0"><div class="cols"><div class="apply appear"><div class="formcard"><form class="af" id="applyForm" novalidate>
       <div class="frow2">
