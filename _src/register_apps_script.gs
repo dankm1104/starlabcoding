@@ -60,7 +60,7 @@ function doPost(e) {
     lock.waitLock(25000); locked = true;
     const props = PropertiesService.getScriptProperties();
     const sh = SpreadsheetApp.openById(props.getProperty('BOOK_ID')).getSheets()[0];
-    const no = nextNo(sh, now), nth = Number(no.split('-')[2]);   // 오늘 몇 번째 카드인가
+    const no = nextNo(sh, now, props), nth = Number(no.split('-')[2]);   // 오늘 몇 번째 카드인가
     const day = Utilities.formatDate(now, 'Asia/Seoul', 'yyyyMMdd'), tried = (props.getProperty('TRIED') || '').split(' ');
     const tries = tried[0] === day ? Number(tried[1]) || 0 : 0;   // 저장까지 못 간 카드도 센다 (PDF 만들기가 하루 한도를 쓴다)
     if (Math.max(tries, nth - 1) >= DAY_MAX) { full(props, day); return out({ ok: false, error: 'busy' }); }
@@ -75,6 +75,7 @@ function doPost(e) {
       v.src, v.ref, '확인', '동의', CONSENT_VER, file.getUrl(), '', next, '', '', v.ua
     ].map(plain));
     SpreadsheetApp.flush();
+    props.setProperty('LAST', day + ' ' + nth);
     lock.releaseLock(); locked = false;
 
     try { notify(props, v, no, nth, now); } catch (x) { console.error(x && x.stack || x); }   // 카드가 저장됐으면 메일이 안 나가도 접수된 것으로 답한다
@@ -183,11 +184,11 @@ function school(x) {
   return x;
 }
 
-// 문서 번호: REG-20261016-01 (그날 순번)
-function nextNo(sh, now) {
-  const pre = 'REG-' + Utilities.formatDate(now, 'Asia/Seoul', 'yyyyMMdd') + '-';
-  const last = sh.getLastRow();
-  let max = 0;
+// 문서 번호: REG-20261016-01 (그날 순번). 맨 아래 카드를 지워도 같은 번호를 또 주지 않게 그날 마지막 번호를 기억한다
+function nextNo(sh, now, props) {
+  const day = Utilities.formatDate(now, 'Asia/Seoul', 'yyyyMMdd'), pre = 'REG-' + day + '-';
+  const last = sh.getLastRow(), was = (props.getProperty('LAST') || '').split(' ');
+  let max = was[0] === day ? Number(was[1]) || 0 : 0;
   if (last >= 2) {
     const n = Math.min(200, last - 1);
     sh.getRange(last - n + 1, 2, n, 1).getValues().forEach(r => {
