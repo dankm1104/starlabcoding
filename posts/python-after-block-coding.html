@@ -170,7 +170,7 @@ window.SL_SRC=o})();</script>
 .plist b{font-size:2.6cqw;font-weight:700;display:block}.plist small{font-size:1.9cqw;color:#5E5F63}
 .plist span{font-size:1.8cqw;font-weight:600;color:#A65605;background:#FEF1E2;border-radius:3cqw;padding:.5cqw 1.6cqw}
 
-:root{--ink:#1C1C1E;--g5:rgba(28,28,30,.56);--g3:rgba(28,28,30,.3);--line:rgba(28,28,30,.1);--sand:#F6F5F4;--o:#F7941E;--oh:#FFA43C;--oi:#A65605;--em:#EE8410;--tint:#FEF1E2;
+:root{--ink:#1C1C1E;--g5:rgba(28,28,30,.66);--g3:rgba(28,28,30,.3);--line:rgba(28,28,30,.1);--sand:#F6F5F4;--o:#F7941E;--oh:#FFA43C;--oi:#A65605;--em:#EE8410;--tint:#FEF1E2;
   --s1:#FEF1E2;--s2:#FDDDB8;--s3:#FBC489;--s4:#F9AB57;--s5:#F7941E;--s6:#D97A12;--s7:#A65605;
   --ease:cubic-bezier(.83,0,.17,1);--easeOut:cubic-bezier(.16,1,.3,1);
   --sans:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color-scheme:light}
@@ -339,7 +339,7 @@ section{padding-block:100px}
 .device img{width:100%;aspect-ratio:16/8;object-fit:cover}
 .five{display:grid;grid-template-columns:repeat(5,1fr);margin-top:16px;border-radius:16px;overflow:hidden}
 .five div{padding:20px;display:flex;flex-direction:column;gap:4px}
-.five b{font-weight:600}.five i{font-style:normal;font-size:12.5px;color:rgba(28,28,30,.6)}
+.five b{font-weight:600}.five i{font-style:normal;font-size:12.5px;color:rgba(28,28,30,.82)}
 .five span{font-size:14px;color:rgba(28,28,30,.85)}
 .five .f5{background:var(--s5)}
 .five-p{text-align:center;max-width:40rem;margin:28px auto 0;color:var(--g5)}
@@ -486,8 +486,8 @@ footer .copy{grid-column:1/-1;display:flex;justify-content:space-between;color:v
 .st b{font-size:15px;font-weight:600}
 .blk{display:flex;flex-direction:column;gap:4px;border-radius:12px;padding:14px 16px;min-height:84px;line-height:1.35;transition:transform .25s var(--easeOut),box-shadow .25s}
 a.blk:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(28,28,30,.08)}
-.blk strong{font-size:15px;font-weight:600}.blk small{font-size:13px;color:rgba(28,28,30,.68)}
-.blk.s7 small{color:rgba(255,255,255,.85)}
+.blk strong{font-size:15px;font-weight:600}.blk small{font-size:13px;color:rgba(28,28,30,.86)}
+.blk.s6 small{color:var(--ink)}.blk.s7 small{color:#fff}
 .blk.xo{background:var(--sand);min-height:0}
 .blk.prepbar{grid-column:2/6;background:transparent;outline:1.5px dashed rgba(28,28,30,.32);outline-offset:-1.5px;min-height:0;flex-direction:row;align-items:baseline;gap:12px;margin-top:6px}
 .js .map .blk{opacity:0;transform:translateY(12px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:calc(var(--d,0)*.08s)}
@@ -734,7 +734,7 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
 /* 부트캠프 안내 띠·메뉴·팝업 (2026-12-08 원장 "1,3번 같이 들어간다") */
 .bcbar{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;background:var(--ink);color:#fff;font-size:15px;line-height:1.4;padding:11px 20px;text-align:center}
 .bcbar b{font-weight:700}.bcbar .d{opacity:.85}.bcbar .go{color:var(--o);font-weight:700}.bcbar .s{display:none}
-.nav a.bc,.mnav a.bc{color:var(--em);font-weight:600}
+.nav a.bc,.mnav a.bc{color:var(--oi);font-weight:600}
 .bcpop{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
 .bcpop[hidden]{display:none}
 .bcpop .bcard{width:min(380px,84vw,calc((88vh - 50px) / 1.4145));background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -743,6 +743,18 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
 .bcpop .brow button{flex:1;background:none;border:0;padding:14px 0;font:inherit;font-size:14px;color:var(--g5);cursor:pointer}
 .bcpop .brow button+button{border-left:1px solid var(--line);color:var(--ink);font-weight:700}
 @media (max-width:700px){.bcbar{font-size:13px;gap:10px;padding:10px 14px}.bcbar .l{display:none}.bcbar .s{display:inline}}
+/* 폰: 손가락으로 누르는 곳은 44px (12/22 점검) */
+@media (max-width:980px){
+  .menu{width:44px;height:44px;margin-right:-8px}
+  .top .pill{height:44px;padding:0 16px}
+  .brand{min-height:44px}
+}
+@media (max-width:700px){
+  .btns .pill,.maps .pill,.aside .pill{height:44px;padding:0 20px;font-size:15px}
+  .bcbar{min-height:44px}
+  footer .col{gap:0}footer .col a{display:flex;align-items:center;min-height:44px}footer .col p:not(.fh){margin-bottom:8px}
+  .crumb a,.source a{display:inline-block;padding:12px 0;margin:-12px 0}
+}
 @media (prefers-reduced-motion:reduce){.mq-t{animation:none;flex-wrap:wrap;width:auto;justify-content:center}.mq-t .lg:nth-child(n+11){display:none}.view.on{animation:none}.js .appear,.js .trackbox .bar,.js .bubble,.js .h1 .w{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -780,7 +792,7 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
       <li><a href="after-school-robot-next.html"><span class="tx"><span class="meta"><time datetime="2026-11-18">2026.11.18</time><span>학부모 질문</span></span><b>학교 방과후 로봇을 했다면 어디서부터 시작하나요?</b><span class="sum">학교 방과후에서 로봇 수업을 들은 학생이 학원에 오면 어디서부터 시작하는지 정리했습니다. 방과후 경험이 어떻게 쓰이고 무엇이 달라지는지도 함께 적었습니다.</span></span><span class="th" style="background-image:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAtAEgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDcM4qKS4qtk0N0qrEuQ8S/PWlbNuWsXPzVo2chApNAmXpE3LWDqtpwTW01yFHJrE1i9Gw4NIoxEcQSVejvwVxmufuLgmQ80sU59aYG7I4loqnay7qKtSIcTo5FxUXLcVpSQZFRpbgHpUJlNFaK2LHJq/Hb7Vp6KFFPMiqOTQBm3yuoOK52/DsDnNdRczxsMEise9MRB6VLZSORnUqxpsRJbFXr1VLHFQWqDzBTQM1LCFiBRWjYqoQUUrgdODmgrUUZJqbtQhEEj7ATWLqGp+XkA1pagxEZxXGalIxkPNUhE0uqszHmq01+zDrVBmNRsTTsO5M8xc81Lbt84qmDzVm3PzCnYR02nklBRS6VyooqGM//2Q==)"><img src="../img/d/post-after-school-robot-next.jpg" alt="학교 방과후 로봇을 했다면 어디서부터 시작하나요?" loading="lazy" decoding="async"></span></a></li>
       <li><a href="grade3-robot-coding.html"><span class="tx"><span class="meta"><time datetime="2026-11-04">2026.11.04</time><span>학부모 질문</span></span><b>초등 3학년 로봇코딩은 무엇이 달라지나요?</b><span class="sum">초등 3학년은 저학년 과정을 마치고 고학년 과정으로 넘어가는 첫해입니다. 이때 수업에서 바뀌는 네 가지를 정리했습니다.</span></span><span class="th" style="background-image:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAtAEgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDWM49aUNurGE7Bua0rWZWXk1IyVmKjNQtdbTippmBXis90Jam9ASuWDdZqKSXeMVA/y0wPmkncbViNrPzJM1rWcXlKKopLtPNW0uhipldjSL6tiiqLXVFJRdhNlK5gKDIFUheGJsZrobqJWQ1y2pJskOKqLuDNq0ufOABNXlgBGa5OyvTEwya2V1ZRH1rSxFye8iCg1QiceZgmoLvVN+QDVFLpi+aVh3OiEKuMimmErVWyuWYAGtJRvFQzSJRlJWir5si/aiqRLtchudQG04Nc9fz+Yxp8sjEdaz5mOaSRKehEzkHilE7etRMaQVoImDFutWrZNzCqaVfs/vChiNe2jEa5q/a3KbgM1nuxEPFUYJ3Fx171klqbN6Hbw7WUEUVW01y0QzRVmZ//2Q==)"><img src="../img/d/post-grade3-robot-coding.jpg" alt="초등 3학년 로봇코딩은 무엇이 달라지나요?" loading="lazy" decoding="async"></span></a></li>
     </ul></div></section>
-<section class="band"><div class="cols"><div class="head appear"><p class="eye">샘플클래스</p><h2 class="h2">처음이라면<br>샘플클래스로 먼저 경험해 보세요</h2><p class="sub">정규수업과 같은 교구와 방식으로<br>작품 하나를 직접 완성해 봅니다.</p><div class="btns"><a class="pill white" href="../#sample">샘플클래스 신청</a><a class="pill line" href="tel:024441854">전화 02-444-1854</a></div></div></div></section>
+<section class="band"><div class="cols"><div class="head appear"><p class="eye">샘플클래스</p><h2 class="h2">처음이라면<br>샘플클래스로 먼저&nbsp;경험해&nbsp;보세요</h2><p class="sub">정규수업과 같은 교구와 방식으로<br>작품 하나를 직접 완성해 봅니다.</p><div class="btns"><a class="pill white" href="../#sample">샘플클래스 신청</a><a class="pill line" href="tel:024441854">전화 02-444-1854</a></div></div></div></section>
 </main>
 <footer><div class="cols">
   <div class="col"><img src="../img/logo.png" alt="스타랩코딩학원"><p>스타랩코딩학원 광진점</p><p style="color:var(--g5)">서울특별시 광진구 광나루로 602 대한빌딩 2층 201호</p><p style="color:var(--g5)">학원등록번호 제2310호 · 서울특별시광진교육지원청</p></div>
