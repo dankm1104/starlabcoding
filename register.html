@@ -50,6 +50,10 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 textarea{min-height:64px;resize:vertical}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--o);outline-offset:2px}
 .bad{border-color:var(--danger)!important;background:#FFF5F2!important}
+.odd{border-color:var(--o)}
+.pair{align-items:start}
+.pair select,.pair input{min-height:51px}
+#c_tip{color:var(--oi);font-size:14px;font-weight:500}
 .choices{display:flex;flex-wrap:wrap;gap:8px}
 .choices label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:14.5px;cursor:pointer;background:var(--bg)}
 .choices input{accent-color:var(--o);width:18px;height:18px;margin:0}
@@ -130,10 +134,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 
     <section class="card">
       <h2 class="ct">수강</h2>
-      <div class="row">
-        <label class="f"><span class="lab">수강 반<span class="opt">학원 기입</span></span><input type="text" id="c_class" placeholder="예: 토-11시30-로봇코딩3" autocomplete="off"></label>
+      <div class="row pair">
+        <div class="f"><label class="lab" for="c_class" id="c_class_lab">수강 반<span class="opt">학원 기입</span></label><select id="c_pick" hidden></select><input type="text" id="c_class" placeholder="예: 토-11시30-로봇코딩3" autocomplete="off"></div>
         <label class="f"><span class="lab">첫 등원일<span class="opt">학원 기입</span></span><input type="date" id="c_first"></label>
       </div>
+      <p class="small" id="c_tip" role="status" hidden></p>
       <label class="f"><span class="lab">이전 학습 경험<span class="opt">선택</span></span><textarea id="c_before" placeholder="예: 스크래치 6개월"></textarea></label>
       <label class="f"><span class="lab">참고 사항<span class="opt">선택</span></span><textarea id="c_note"></textarea></label>
     </section>
@@ -303,6 +308,58 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   }
   $('s_school').addEventListener('blur', function(){ this.value = schoolNorm(this.value); });
 
+  /* 수강 반 (2026-12-22): 지금 시간표의 반 이름을 받아 고르게 한다. 목록을 못 받으면 전처럼 직접 적는 칸.
+     반을 고르면 첫 등원일에 그 요일의 가장 가까운 날(오늘 포함)을 넣고, 손으로 고친 날짜는 건드리지 않는다 */
+  var DAYS = '일월화수목금토', OTHER = '-', pick = $('c_pick'), autoFirst = '', gotAt = 0;
+  function classLabel(n){
+    var m = /^([월화수목금토일])-(\d{1,2})시(\d{2})?-(.+)$/.exec(n);
+    return m ? m[1] + ' ' + m[2] + ':' + (m[3] || '00') + ' ' + m[4] : n;
+  }
+  function loadClasses(){
+    gotAt = Date.now();
+    fetch(ENDPOINT + '?q=classes').then(function(r){ return r.json(); }).then(function(res){
+      var list = (res && res.ok && res.classes) || [], day = '', box = null;
+      if (!list.length || pick.value || (pick.hidden && $('c_class').value.trim())) return;   /* 벌써 고르거나 적고 있으면 그대로 둔다 */
+      pick.textContent = '';
+      pick.appendChild(new Option('선택', ''));
+      list.forEach(function(n){
+        n = String(n);
+        if (n.charAt(0) !== day) { day = n.charAt(0); box = document.createElement('optgroup'); box.label = day + '요일'; pick.appendChild(box); }
+        box.appendChild(new Option(classLabel(n), n));
+      });
+      pick.appendChild(new Option('목록에 없음 (직접 적기)', OTHER));
+      showClass();
+    }).catch(function(){});
+  }
+  function showClass(){
+    pick.hidden = false; $('c_class').hidden = pick.value !== OTHER;
+    $('c_class_lab').htmlFor = 'c_pick';
+    tip();
+  }
+  function classVal(){ return pick.hidden || pick.value === OTHER ? $('c_class').value.trim() : pick.value; }
+  function tip(){
+    var c = DAYS.indexOf(classVal().charAt(0)), v = $('c_first').value, t = $('c_tip');
+    var d = /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(v + 'T00:00:00').getDay() : -1;
+    var off = c >= 0 && d >= 0 && c !== d;
+    t.hidden = !off;
+    t.textContent = off ? '첫 등원일은 ' + DAYS.charAt(d) + '요일인데 고른 반은 ' + DAYS.charAt(c) + '요일입니다. 확인해 주세요.' : '';
+    $('c_first').classList.toggle('odd', off);
+  }
+  pick.addEventListener('change', function(){
+    showClass();
+    if (pick.value === OTHER) { $('c_class').focus(); return; }
+    var f = $('c_first'), c = DAYS.indexOf(pick.value.charAt(0));
+    if (f.value && f.value !== autoFirst) return;
+    var d = new Date(); d.setDate(d.getDate() + (c - d.getDay() + 7) % 7);
+    f.value = autoFirst = pick.value && c >= 0 ? ymd(d) : '';
+    tip();
+  });
+  $('c_class').addEventListener('input', tip);
+  $('c_first').addEventListener('change', tip);
+  /* 태블릿에 며칠씩 켜 두므로 다시 볼 때 새로 받는다 */
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden && Date.now() - gotAt > 600000) loadClasses(); });
+  loadClasses();
+
   /* 보호자 관계 기타 → 옆에 입력칸 */
   $('p_rel').addEventListener('change', function(){
     var on = this.value === '기타'; $('p_rel_etc').hidden = !on; $('p_rel_etc').required = on; if (on) $('p_rel_etc').focus();
@@ -360,7 +417,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       s_name: $('s_name').value.trim(), s_birth: $('s_birth').value, s_sex: $('s_sex').value, s_school: $('s_school').value,
       s_grade: $('s_grade').value, s_phone: $('s_phone').value, s_addr: $('s_addr').value.trim(),
       p_name: $('p_name').value.trim(), p_rel: relVal(), p_phone: $('p_phone').value, p_phone2: $('p_phone2').value,
-      c_class: $('c_class').value.trim(), c_first: $('c_first').value, c_before: $('c_before').value.trim(), c_note: $('c_note').value.trim(),
+      c_class: classVal(), c_first: $('c_first').value, c_before: $('c_before').value.trim(), c_note: $('c_note').value.trim(),
       src: sources(), ref: $('ref').value.trim(),
       a_refund: $('a_refund').checked, a_privacy: $('a_privacy').checked, consent: CONSENT_VER,
       sig: sigData(), website: $('website').value, ua: navigator.userAgent.slice(0, 200)
@@ -387,10 +444,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     form.reset();
     Array.prototype.forEach.call(form.querySelectorAll('.bad'), function(el){ el.classList.remove('bad'); });
     $('p_rel_etc').hidden = true; $('p_rel_etc').required = false; $('etcWrap').hidden = true;
+    autoFirst = ''; if (!pick.hidden) showClass(); else tip();
     $('sigbox').classList.remove('bad'); clearSig(); $('err').textContent = '';
   }
   $('resetAll').addEventListener('click', function(){ resetAll(); window.scrollTo(0, 0); });
-  $('again').addEventListener('click', function(){ resetAll(); $('done').hidden = true; form.hidden = false; window.scrollTo(0, 0); fit(); });
+  $('again').addEventListener('click', function(){ resetAll(); loadClasses(); $('done').hidden = true; form.hidden = false; window.scrollTo(0, 0); fit(); });
   /* 앞 사람 입력이 남지 않게: 뒤로 가기 캐시로 돌아와도 비운다 */
   window.addEventListener('pageshow', function(e){ if (e.persisted) resetAll(); });
 })();
