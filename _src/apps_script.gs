@@ -113,7 +113,7 @@ function bootcamp(p) {
 function save(v, now, note, mail) {
   const props = PropertiesService.getScriptProperties();
   const row = [v.name, age(v.grade), v.phone, Utilities.formatDate(now, 'Asia/Seoul', 'M월 d일'), '온라인문의', note];
-  let spill = null;
+  let spill = null, t = { quiet: false, left: 0 };
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -129,13 +129,27 @@ function save(v, now, note, mail) {
       const sh = spillSheet(props);
       sh.appendRow([Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd HH:mm')].concat(row).map(plain));
       spill = { count: n.spill, url: sh.getParent().getUrl() };
+      props.setProperty('SPILL_URL', spill.url);
     }
     SpreadsheetApp.flush();
+    try { t = tally(props, now, spill); } catch (err) { console.error(err && err.stack || err); }   // 이미 적었으니 여기서 막혀도 접수된 것
   } finally {
     lock.releaseLock();
   }
-  try { notify(props, now, mail, spill); } catch (err) { console.error(err && err.stack || err); }
+  if (!t.quiet) { try { notify(props, mail, spill, t.left); } catch (err) { console.error(err && err.stack || err); } }
   return out({ ok: true });
+}
+
+// 이번에 메일을 보낼지(quiet면 안 보냄)와, 메일로 아직 안 알린 '따로 적은 신청' 수(left). 잠금 안에서 정해 묶음 메일이 겹치지 않게 한다
+function tally(props, now, spill) {
+  const left = (Number(props.getProperty('SPILL_LEFT')) || 0) + (spill ? 1 : 0);
+  const quiet = !!spill && now.getTime() - (Number(props.getProperty('SPILL_MAIL')) || 0) < BUNDLE_MS;
+  if (quiet) props.setProperty('SPILL_LEFT', String(left));
+  else {
+    if (spill) props.setProperty('SPILL_MAIL', String(now.getTime()));
+    if (left) props.deleteProperty('SPILL_LEFT');
+  }
+  return { quiet: quiet, left: left };
 }
 
 // 이번 시간·오늘 적은 수. 시간이나 날이 바뀌면 0부터
@@ -148,10 +162,14 @@ function quota(props, now) {
   return { h: h, d: d, hour: n.h === h ? Number(n.hour) || 0 : 0, day: same ? Number(n.day) || 0 : 0, spill: same ? Number(n.spill) || 0 : 0 };
 }
 
-// '스타랩 밀린 신청' 시트. 없으면 원장 드라이브에 새로 만든다
+// '스타랩 밀린 신청' 시트. 없거나 지워졌으면 원장 드라이브에 새로 만든다. 잠깐 안 열리는 것이면 새로 만들지 않고 실패시킨다 (시트가 여러 개로 갈리지 않게)
 function spillSheet(props) {
   const id = props.getProperty('SPILL_ID');
-  if (id) { try { return SpreadsheetApp.openById(id).getSheets()[0]; } catch (e) {} }
+  if (id) {
+    try { return SpreadsheetApp.openById(id).getSheets()[0]; } catch (e) {
+      if (!/permission|not found|권한|찾을 수 없/i.test(String(e && e.message))) throw e;
+    }
+  }
   const book = SpreadsheetApp.create(SPILL_NAME), sh = book.getSheets()[0];
   sh.getRange(1, 1, sh.getMaxRows(), SPILL_HEAD.length).setNumberFormat('@');
   sh.getRange(1, 1, 1, SPILL_HEAD.length).setValues([SPILL_HEAD]).setFontWeight('bold');
@@ -160,34 +178,35 @@ function spillSheet(props) {
   return sh;
 }
 
-// 메일. 몰릴 때는 3시간에 한 통. 못 나간 메일이 있었으면 다음 메일 첫머리에 적는다
-function notify(props, now, mail, spill) {
+// 메일. 몰릴 때는 3시간에 한 통. 그사이 따로 적은 신청이나 못 나간 메일이 있었으면 다음 메일 첫머리에 적는다
+function notify(props, mail, spill, left) {
+  const miss = Number(props.getProperty('MAIL_MISS')) || 0, head = [];
+  if (miss) head.push('앞서 메일이 나가지 못한 신청이 ' + miss + '건 있습니다. 상담인명부 맨 아래를 확인해 주세요.');
   if (spill) {
-    if (now.getTime() - (Number(props.getProperty('SPILL_MAIL')) || 0) < BUNDLE_MS) return;
     mail = {
-      subject: '[홈페이지] 신청이 몰리고 있습니다 - 따로 적은 신청 ' + spill.count + '건',
+      subject: '[홈페이지] 신청이 몰리고 있습니다 - 따로 적은 신청 ' + left + '건',
       body: [
         '홈페이지 신청이 한 시간 ' + HOUR_MAX + '건 또는 하루 ' + DAY_MAX + '건을 넘어, 넘은 신청은 상담인명부 대신 따로 적고 있습니다.',
         '',
-        '오늘 따로 적은 신청: ' + spill.count + '건 (이 메일을 보낸 때까지)',
+        '지난번에 알린 뒤 따로 적은 신청: ' + left + '건 (오늘 모두 ' + spill.count + '건)',
         '\'' + SPILL_NAME + '\' 시트: ' + spill.url,
         '',
         '진짜 신청이 섞여 있을 수 있으니 확인해 주세요. 신청한 분께는 접수된 것으로 보입니다.',
-        '몰리는 동안 이 메일은 3시간에 한 번만 보냅니다.'
+        '몰리는 동안 이 메일은 3시간에 한 번만 보냅니다. 그사이에도 더 적힐 수 있으니 오늘 안에 시트를 한 번 더 봐 주세요.'
       ].join('\n')
     };
+  } else if (left) {
+    head.push('신청이 몰렸을 때 따로 적어 둔 신청이 ' + left + '건 더 있습니다: ' + (props.getProperty('SPILL_URL') || SPILL_NAME));
   }
-  const miss = Number(props.getProperty('MAIL_MISS')) || 0;
-  const head = miss ? '앞서 메일이 나가지 못한 신청이 ' + miss + '건 있습니다. 상담인명부 맨 아래를 확인해 주세요.\n\n' : '';
   try {
-    MailApp.sendEmail({ to: TO, subject: mail.subject, name: '스타랩 광진점 홈페이지', body: head + mail.body });
+    MailApp.sendEmail({ to: TO, subject: mail.subject, name: '스타랩 광진점 홈페이지', body: head.concat(head.length ? [''] : [], mail.body).join('\n') });
   } catch (err) {
     console.error(err && err.stack || err);
-    if (!spill) props.setProperty('MAIL_MISS', String(miss + 1));
+    if (left) props.setProperty('SPILL_LEFT', String(left));
+    if (spill) props.deleteProperty('SPILL_MAIL'); else props.setProperty('MAIL_MISS', String(miss + 1));
     return;
   }
   if (miss) props.deleteProperty('MAIL_MISS');
-  if (spill) props.setProperty('SPILL_MAIL', String(now.getTime()));
 }
 
 // 소개: 소개 링크로 왔으면 '소개한 분 (링크 값)', 직접 적었으면 적은 이름

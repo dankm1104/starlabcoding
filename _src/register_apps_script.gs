@@ -48,7 +48,10 @@ function doPost(e) {
     const props = PropertiesService.getScriptProperties();
     const sh = SpreadsheetApp.openById(props.getProperty('BOOK_ID')).getSheets()[0];
     const no = nextNo(sh, now), nth = Number(no.split('-')[2]);   // 오늘 몇 번째 카드인가
-    if (nth > DAY_MAX) return out({ ok: false, error: 'busy' });
+    const day = Utilities.formatDate(now, 'Asia/Seoul', 'yyyyMMdd'), tried = (props.getProperty('TRIED') || '').split(' ');
+    const tries = tried[0] === day ? Number(tried[1]) || 0 : 0;   // 저장까지 못 간 카드도 센다 (PDF 만들기가 하루 한도를 쓴다)
+    if (Math.max(tries, nth - 1) >= DAY_MAX) return out({ ok: false, error: 'busy' });
+    props.setProperty('TRIED', day + ' ' + (tries + 1));
     const folder = yearFolder(DriveApp.getFolderById(props.getProperty('ROOT_ID')), now);
     const base = Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd') + '_' + v.s_name.replace(/[\\/:*?"<>|]/g, '') + '_등록';
     const file = folder.createFile(makePdf(v, no, now)).setName(freeName(folder, base) + '.pdf');
@@ -58,7 +61,7 @@ function doPost(e) {
       v.src, v.ref, '확인', '동의', CONSENT_VER, file.getUrl(), '', '', '', '', v.ua
     ].map(plain));
     let roster;
-    try { roster = nth > ROSTER_MAX ? '확인 필요: 오늘 카드가 ' + ROSTER_MAX + '장을 넘어 원생 탭에 넣지 않음' : syncRoster(v, now, no); } catch (x) { roster = '실패: ' + (x && x.message || x); console.error(x && x.stack || x); }
+    try { roster = nth > ROSTER_MAX ? '확인 필요: 오늘 카드가 ' + ROSTER_MAX + '장을 넘어 원생 탭에 넣지 않음' : syncRoster(v, now, no); SpreadsheetApp.flush(); } catch (x) { roster = '실패: ' + (x && x.message || x); console.error(x && x.stack || x); }
     sh.getRange(sh.getLastRow(), HEAD.indexOf('원생 탭 반영') + 1).setValue(roster);
     SpreadsheetApp.flush();
     lock.releaseLock(); locked = false;
@@ -111,7 +114,10 @@ function notify(props, v, no, nth, roster, now) {
 
 // 입력 정리·검사. 틀리면 null
 function clean(p) {
-  const s = (k, n) => String(p[k] || '').replace(/\s+/g, ' ').replace(/^[\s=+\-@＝＋－＠]+/, '').trim().slice(0, n);   // 맨 앞의 = + - @ 는 떼어 수식이 되지 않게
+  const s = (k, n) => {   // 맨 앞의 = + - @ 는 떼어 수식이 되지 않게. 떼면 빈칸이 되는 값('-'만 적은 칸)은 그대로 둔다
+    const x = String(p[k] || '').replace(/\s+/g, ' ').trim();
+    return (x.replace(/^[\s=+\-@＝＋－＠]+/, '') || x).slice(0, n).trim();
+  };
   const t = (k, n) => String(p[k] || '').replace(/\r/g, '').trim().slice(0, n);
   const v = {
     s_name: s('s_name', 30), s_birth: birth(s('s_birth', 10)), s_sex: ['남', '여'].indexOf(s('s_sex', 2)) >= 0 ? s('s_sex', 2) : '',
@@ -124,7 +130,7 @@ function clean(p) {
   const bad = !v.s_name || !v.s_birth || !v.s_school || GRADES.indexOf(v.s_grade) < 0 || !v.s_addr ||
     !v.p_name || !v.p_rel || !v.p_phone || (p.s_phone && !v.s_phone) || (p.p_phone2 && !v.p_phone2) ||
     p.a_refund !== true || p.a_privacy !== true ||
-    !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(v.sig) || v.sig.length > 2000000;
+    !/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]+$/.test(v.sig) || v.sig.length > 2000000;
   return bad ? null : v;
 }
 
