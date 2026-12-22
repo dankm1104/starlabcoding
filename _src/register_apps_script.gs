@@ -50,7 +50,7 @@ function doPost(e) {
     const no = nextNo(sh, now), nth = Number(no.split('-')[2]);   // 오늘 몇 번째 카드인가
     const day = Utilities.formatDate(now, 'Asia/Seoul', 'yyyyMMdd'), tried = (props.getProperty('TRIED') || '').split(' ');
     const tries = tried[0] === day ? Number(tried[1]) || 0 : 0;   // 저장까지 못 간 카드도 센다 (PDF 만들기가 하루 한도를 쓴다)
-    if (Math.max(tries, nth - 1) >= DAY_MAX) return out({ ok: false, error: 'busy' });
+    if (Math.max(tries, nth - 1) >= DAY_MAX) { full(props, day); return out({ ok: false, error: 'busy' }); }
     props.setProperty('TRIED', day + ' ' + (tries + 1));
     const folder = yearFolder(DriveApp.getFolderById(props.getProperty('ROOT_ID')), now);
     const base = Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd') + '_' + v.s_name.replace(/[\\/:*?"<>|]/g, '') + '_등록';
@@ -60,6 +60,7 @@ function doPost(e) {
       v.p_name, v.p_rel, v.p_phone, v.p_phone2, v.c_class, v.c_first, v.c_before, v.c_note,
       v.src, v.ref, '확인', '동의', CONSENT_VER, file.getUrl(), '', '', '', '', v.ua
     ].map(plain));
+    SpreadsheetApp.flush();   // 카드가 확실히 적힌 뒤에 원생 탭으로 간다
     let roster;
     try { roster = nth > ROSTER_MAX ? '확인 필요: 오늘 카드가 ' + ROSTER_MAX + '장을 넘어 원생 탭에 넣지 않음' : syncRoster(v, now, no); SpreadsheetApp.flush(); } catch (x) { roster = '실패: ' + (x && x.message || x); console.error(x && x.stack || x); }
     sh.getRange(sh.getLastRow(), HEAD.indexOf('원생 탭 반영') + 1).setValue(roster);
@@ -74,6 +75,18 @@ function doPost(e) {
   } finally {
     if (locked) { try { lock.releaseLock(); } catch (x) {} }
   }
+}
+
+// 하루 한도를 넘어 카드를 더 받지 않을 때 그날 한 번만 알린다
+function full(props, day) {
+  if (props.getProperty('FULL') === day) return;
+  props.setProperty('FULL', day);
+  try {
+    MailApp.sendEmail({
+      to: TO, subject: '[등록카드] 확인 필요 - 오늘은 카드를 더 받지 않습니다', name: '스타랩 광진점 등록카드',
+      body: '등록카드가 하루 ' + DAY_MAX + '번을 넘게 들어와 오늘은 더 받지 않습니다. 내일 0시부터 다시 받습니다.\n저장까지 못 간 것도 세므로 시트에는 더 적게 보일 수 있습니다. 진짜 등록이 있으면 실장님께 말씀해 주세요.'
+    });
+  } catch (err) { console.error(err && err.stack || err); }
 }
 
 // 메일. 못 나간 메일이 있었으면 다음 메일 첫머리에 적는다

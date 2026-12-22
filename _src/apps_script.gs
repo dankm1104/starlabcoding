@@ -129,7 +129,6 @@ function save(v, now, note, mail) {
       const sh = spillSheet(props);
       sh.appendRow([Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd HH:mm')].concat(row).map(plain));
       spill = { count: n.spill, url: sh.getParent().getUrl() };
-      props.setProperty('SPILL_URL', spill.url);
     }
     SpreadsheetApp.flush();
     try { t = tally(props, now, spill); } catch (err) { console.error(err && err.stack || err); }   // 이미 적었으니 여기서 막혀도 접수된 것
@@ -142,6 +141,7 @@ function save(v, now, note, mail) {
 
 // 이번에 메일을 보낼지(quiet면 안 보냄)와, 메일로 아직 안 알린 '따로 적은 신청' 수(left). 잠금 안에서 정해 묶음 메일이 겹치지 않게 한다
 function tally(props, now, spill) {
+  if (spill) props.setProperty('SPILL_URL', spill.url);
   const left = (Number(props.getProperty('SPILL_LEFT')) || 0) + (spill ? 1 : 0);
   const quiet = !!spill && now.getTime() - (Number(props.getProperty('SPILL_MAIL')) || 0) < BUNDLE_MS;
   if (quiet) props.setProperty('SPILL_LEFT', String(left));
@@ -167,7 +167,7 @@ function spillSheet(props) {
   const id = props.getProperty('SPILL_ID');
   if (id) {
     try { return SpreadsheetApp.openById(id).getSheets()[0]; } catch (e) {
-      if (!/permission|not found|권한|찾을 수 없/i.test(String(e && e.message))) throw e;
+      if (!/permission|not found|missing|deleted|권한|찾을 수 없|삭제/i.test(String(e && e.message))) throw e;
     }
   }
   const book = SpreadsheetApp.create(SPILL_NAME), sh = book.getSheets()[0];
@@ -202,7 +202,7 @@ function notify(props, mail, spill, left) {
     MailApp.sendEmail({ to: TO, subject: mail.subject, name: '스타랩 광진점 홈페이지', body: head.concat(head.length ? [''] : [], mail.body).join('\n') });
   } catch (err) {
     console.error(err && err.stack || err);
-    if (left) props.setProperty('SPILL_LEFT', String(left));
+    if (left) props.setProperty('SPILL_LEFT', String((Number(props.getProperty('SPILL_LEFT')) || 0) + left));
     if (spill) props.deleteProperty('SPILL_MAIL'); else props.setProperty('MAIL_MISS', String(miss + 1));
     return;
   }
