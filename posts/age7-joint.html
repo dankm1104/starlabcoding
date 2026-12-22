@@ -800,7 +800,7 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
 <script>
 (function(){
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, hasIO = 'IntersectionObserver' in window;
-  var views = {}, cur = null, T0 = document.title, START = document.body.dataset.start || 'home';  /* 시작 화면 제목은 검색용 제목 그대로 */
+  var views = Object.create(null), cur = null, T0 = document.title, START = document.body.dataset.start || 'home';  /* 시작 화면 제목은 검색용 제목 그대로 */
   Array.prototype.forEach.call(document.querySelectorAll('.view'), function(v){ views[v.dataset.view] = v; });
 
   /* 작은 움직임 (2026-12-21 릴스): 빠진 칸 흔들기·보내는 동안 단추 안 고리·접수 체크 그리기·글 사진 서서히. 움직임 줄이기 설정이면 모두 끔 */
@@ -871,7 +871,9 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
   if (narrow) vplay(vm, vm && vm.dataset.src);
   else if (vp) vplay(vp, window.innerWidth * (window.devicePixelRatio || 1) > 1600 ? vp.dataset.src : vp.dataset.src720);
   function route(){
-    var h = decodeURIComponent(location.hash.slice(1)) || START, name = h, target = null;
+    var h = START, name, target = null;
+    try { h = decodeURIComponent(location.hash.slice(1)) || START; } catch (e) {}   /* 깨진 주소 꼬리는 첫 화면으로 */
+    name = h;
     if (!views[h]) { var el = document.getElementById(h); if (el && el.closest('.view')) { name = el.closest('.view').dataset.view; target = el; } else name = START; }
     var changed = show(name);
     document.body.classList.remove('menu-open'); solid();

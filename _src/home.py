@@ -848,7 +848,7 @@ window.SL_SRC=o})();"""
 JS = r'''
 (function(){
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, hasIO = 'IntersectionObserver' in window;
-  var views = {}, cur = null, T0 = document.title, START = document.body.dataset.start || 'home';  /* 시작 화면 제목은 검색용 제목 그대로 */
+  var views = Object.create(null), cur = null, T0 = document.title, START = document.body.dataset.start || 'home';  /* 시작 화면 제목은 검색용 제목 그대로 */
   Array.prototype.forEach.call(document.querySelectorAll('.view'), function(v){ views[v.dataset.view] = v; });
 
   /* 작은 움직임 (2026-12-21 릴스): 빠진 칸 흔들기·보내는 동안 단추 안 고리·접수 체크 그리기·글 사진 서서히. 움직임 줄이기 설정이면 모두 끔 */
@@ -919,7 +919,9 @@ JS = r'''
   if (narrow) vplay(vm, vm && vm.dataset.src);
   else if (vp) vplay(vp, window.innerWidth * (window.devicePixelRatio || 1) > 1600 ? vp.dataset.src : vp.dataset.src720);
   function route(){
-    var h = decodeURIComponent(location.hash.slice(1)) || START, name = h, target = null;
+    var h = START, name, target = null;
+    try { h = decodeURIComponent(location.hash.slice(1)) || START; } catch (e) {}   /* 깨진 주소 꼬리는 첫 화면으로 */
+    name = h;
     if (!views[h]) { var el = document.getElementById(h); if (el && el.closest('.view')) { name = el.closest('.view').dataset.view; target = el; } else name = START; }
     var changed = show(name);
     document.body.classList.remove('menu-open'); solid();
@@ -1332,7 +1334,7 @@ def slot_rows():
 
 def sample():
     grades = ''.join(f'<option>{g}</option>' for g in ['초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3'])
-    form = f'''<form class="af" id="applyForm" novalidate>
+    form = f'''<form class="af" id="applyForm" novalidate method="post" onsubmit="return false">
       <div class="frow2">
         <label class="fd"><span class="fl">학생 이름<em>필수</em></span><input type="text" name="name" maxlength="30" autocomplete="off" required></label>
         <label class="fd"><span class="fl">학년<em>필수</em></span><select name="grade" required><option value="">선택해 주세요</option><option value="7세">7세</option>{grades}</select></label>
@@ -1391,7 +1393,7 @@ BOOT_HOW = ['네이버 블로그', '네이버 검색', '당근', '지인 소개'
 def bootcamp():
     grades = ''.join(f'<option>{g}</option>' for g in ['초3', '초4', '초5'])
     how = '<div class="tg">' + ''.join(f'<label class="t"><input type="checkbox" name="how" value="{v}"><span>{v}</span></label>' for v in BOOT_HOW) + '</div>'
-    form = f'''<form class="af" id="bootForm" novalidate>
+    form = f'''<form class="af" id="bootForm" novalidate method="post" onsubmit="return false">
       <label class="fd"><span class="fl">학생 이름<em>필수</em></span><input type="text" name="name" maxlength="30" autocomplete="off" required></label>
       <div class="frow2">
         <label class="fd"><span class="fl">학교<em>필수</em></span><input type="text" name="school" maxlength="20" autocomplete="off" placeholder="예: 광남초" required></label>

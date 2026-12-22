@@ -784,7 +784,7 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
 <section class="phero"><div class="cols">
   <div class="head"><p class="eye">샘플클래스</p><h1 class="h1"><span class="w" style="--k:0">처음이라면</span> <br> <span class="w" style="--k:1">샘플클래스로</span> <span class="w" style="--k:2">먼저&nbsp;경험해&nbsp;보세요</span></h1><p class="sub">신청을 남겨 주시면 확인 후 전화로 수업 시간을 안내해 드립니다.</p></div>
 </div></section>
-<section style="padding-top:0"><div class="cols"><div class="apply appear"><div class="formcard"><form class="af" id="applyForm" novalidate>
+<section style="padding-top:0"><div class="cols"><div class="apply appear"><div class="formcard"><form class="af" id="applyForm" novalidate method="post" onsubmit="return false">
       <div class="frow2">
         <label class="fd"><span class="fl">학생 이름<em>필수</em></span><input type="text" name="name" maxlength="30" autocomplete="off" required></label>
         <label class="fd"><span class="fl">학년<em>필수</em></span><select name="grade" required><option value="">선택해 주세요</option><option value="7세">7세</option><option>초1</option><option>초2</option><option>초3</option><option>초4</option><option>초5</option><option>초6</option><option>중1</option><option>중2</option><option>중3</option></select></label>
@@ -866,7 +866,7 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
 <script>
 (function(){
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, hasIO = 'IntersectionObserver' in window;
-  var views = {}, cur = null, T0 = document.title, START = document.body.dataset.start || 'home';  /* 시작 화면 제목은 검색용 제목 그대로 */
+  var views = Object.create(null), cur = null, T0 = document.title, START = document.body.dataset.start || 'home';  /* 시작 화면 제목은 검색용 제목 그대로 */
   Array.prototype.forEach.call(document.querySelectorAll('.view'), function(v){ views[v.dataset.view] = v; });
 
   /* 작은 움직임 (2026-12-21 릴스): 빠진 칸 흔들기·보내는 동안 단추 안 고리·접수 체크 그리기·글 사진 서서히. 움직임 줄이기 설정이면 모두 끔 */
@@ -937,7 +937,9 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
   if (narrow) vplay(vm, vm && vm.dataset.src);
   else if (vp) vplay(vp, window.innerWidth * (window.devicePixelRatio || 1) > 1600 ? vp.dataset.src : vp.dataset.src720);
   function route(){
-    var h = decodeURIComponent(location.hash.slice(1)) || START, name = h, target = null;
+    var h = START, name, target = null;
+    try { h = decodeURIComponent(location.hash.slice(1)) || START; } catch (e) {}   /* 깨진 주소 꼬리는 첫 화면으로 */
+    name = h;
     if (!views[h]) { var el = document.getElementById(h); if (el && el.closest('.view')) { name = el.closest('.view').dataset.view; target = el; } else name = START; }
     var changed = show(name);
     document.body.classList.remove('menu-open'); solid();

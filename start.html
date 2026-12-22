@@ -275,7 +275,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--o);outline-offset:3
 <section class="sec" id="apply">
   <p class="lab">샘플클래스 신청</p>
   <h2>샘플클래스 신청서</h2>
-  <form class="af" id="applyForm" novalidate>
+  <form class="af" id="applyForm" novalidate method="post" onsubmit="return false">
     <label class="fd"><span class="fl">학생 이름<em>필수</em></span><input type="text" name="name" maxlength="30" autocomplete="off" required></label>
     <label class="fd"><span class="fl">학년<em>필수</em></span><select name="grade" required><option value="">선택해 주세요</option><option value="7세">7세</option><option>초1</option><option>초2</option><option>초3</option><option>초4</option><option>초5</option><option>초6</option><option>중1</option><option>중2</option><option>중3</option></select><span class="hint mine" id="gradeHint" hidden>학년이 맞는지 확인해 주세요.</span></label>
     <label class="fd"><span class="fl">보호자 연락처<em>필수</em></span><input type="tel" name="phone" inputmode="numeric" placeholder="010-0000-0000" maxlength="13" required></label>
@@ -333,7 +333,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--o);outline-offset:3
   };
   const qs = new URLSearchParams(location.search);
   let key = (qs.get('ad') || qs.get('utm_content') || location.hash.slice(1) || '').toLowerCase();
-  let AD = ADS[key] ? key : 'sample';
+  let AD = Object.prototype.hasOwnProperty.call(ADS, key) ? key : 'sample';   /* 목록에 있는 이름만 (constructor 같은 말이 오면 화면이 멈췄다) */
 
   function track(name, p) { if (window.slTrack && window.gtag) gtag('event', name, Object.assign({ ad: AD }, p || {})); }
 
