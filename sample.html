@@ -75,13 +75,12 @@ if (window.slTrack) {
   window.gtag = function () { dataLayer.push(arguments); };
   gtag('js', new Date());
   gtag('config', 'G-SXYG0R5WMM');
-  // 버튼 클릭 기록: 전화, 부트캠프(띠·메뉴·팝업, link_url의 via로 갈림), 샘플클래스 신청, 카카오톡, 지도
+  // 버튼 클릭 기록: 전화, 샘플클래스 신청, 카카오톡, 지도
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a');
     if (!a) return;
     var h = a.getAttribute('href') || '';
     var name = h.indexOf('tel:') === 0 ? 'phone_click'
-      : /bootcamp\.html/.test(h) ? 'bootcamp_click'
       : /sub01-03-04|sample\.html|#sample$/.test(h) ? 'sample_class_click'
       : h.indexOf('pf.kakao.com') > -1 ? 'kakao_click'
       : /map\.kakao|map\.naver/.test(h) ? 'map_click' : '';
@@ -703,7 +702,6 @@ input,select,textarea,button{font:inherit;color:inherit}
 .top{transition:background .25s ease,color .25s ease}
 body.vh .top:not(.solid){background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff}
 body.vh .top:not(.solid) .nav a:hover,body.vh .top:not(.solid) .tel:hover{background:rgba(255,255,255,.14)}
-body.vh .top:not(.solid) .nav a.bc{color:var(--oh)}
 body.vh .top:not(.solid) .nav a[aria-current]::after{background:#fff}
 body.vh .top:not(.solid) .menu svg{stroke:#fff}
 .vhero{position:relative;margin-top:-56px;height:max(560px,calc(100svh - 156px));padding:0;background:#2A2A2D;color:#fff;overflow:hidden}
@@ -743,18 +741,6 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
   .mbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   body.vh footer{padding-bottom:84px}
 }
-/* 부트캠프 안내 띠·메뉴·팝업 (2026-12-08 원장 "1,3번 같이 들어간다") */
-.bcbar{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;background:var(--ink);color:#fff;font-size:15px;line-height:1.4;padding:11px 20px;text-align:center}
-.bcbar b{font-weight:700}.bcbar .d{opacity:.85}.bcbar .go{color:var(--o);font-weight:700}.bcbar .s{display:none}
-.nav a.bc,.mnav a.bc{color:var(--oi);font-weight:600}
-.bcpop{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
-.bcpop[hidden]{display:none}
-.bcpop .bcard{width:min(380px,84vw,calc((88vh - 50px) / 1.4145));background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-.bcpop a.im{display:block}.bcpop img{display:block;width:100%;height:auto}
-.bcpop .brow{display:flex;border-top:1px solid var(--line)}
-.bcpop .brow button{flex:1;background:none;border:0;padding:14px 0;font:inherit;font-size:14px;color:var(--g5);cursor:pointer}
-.bcpop .brow button+button{border-left:1px solid var(--line);color:var(--ink);font-weight:700}
-@media (max-width:700px){.bcbar{font-size:13px;gap:10px;padding:10px 14px}.bcbar .l{display:none}.bcbar .s{display:inline}}
 /* 폰: 손가락으로 누르는 곳은 44px (12/22 점검) */
 @media (max-width:980px){
   .menu{width:44px;height:44px;margin-right:-8px}
@@ -763,7 +749,6 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
 }
 @media (max-width:700px){
   .btns .pill,.maps .pill,.aside .pill{height:44px;padding:0 20px;font-size:15px}
-  .bcbar{min-height:44px}
   footer .col{gap:0}footer .col a{display:flex;align-items:center;min-height:44px}footer .col p:not(.fh){margin-bottom:8px}
   .crumb a,.source a{display:inline-block;padding:12px 0;margin:-12px 0}
 }
@@ -771,13 +756,12 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
 </style>
 </head>
 <body data-start="sample">
-<a class="bcbar" href="/bootcamp.html?via=bar"><b class="l">기초부터 정규반 편입까지, 초등 로봇 부트캠프</b><b class="s">초등 로봇 부트캠프</b><span class="d">겨울방학 1월 5일 개강</span><span class="go"><span class="l">자세히 보기</span><span class="s">자세히</span> →</span></a>
 <header class="top"><div class="cols">
   <a class="brand" href="./"><img src="img/logo.png" alt="스타랩 로고"><b>스타랩코딩학원</b></a>
-  <nav class="nav" aria-label="주요 메뉴"><a class="bc" href="/bootcamp.html?via=nav">부트캠프</a><a href="./#curriculum" data-nav="curriculum">커리큘럼</a><a href="./#record" data-nav="record">대회·실적</a><a href="./#stories" data-nav="stories">학원 소식</a><a href="#visit">오시는 길</a></nav>
+  <nav class="nav" aria-label="주요 메뉴"><a href="./#curriculum" data-nav="curriculum">커리큘럼</a><a href="./#record" data-nav="record">대회·실적</a><a href="./#stories" data-nav="stories">학원 소식</a><a href="#visit">오시는 길</a></nav>
   <div class="right"><a class="tel" href="tel:024441854">02-444-1854</a><a class="pill " href="#sample">샘플클래스 신청</a>
     <button type="button" class="menu" aria-label="메뉴" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16 M4 12h16 M4 17h16"/></svg></button></div>
-</div><nav class="mnav" aria-label="메뉴"><a class="bc" href="/bootcamp.html?via=nav">부트캠프</a><a href="./#curriculum" data-nav="curriculum">커리큘럼</a><a href="./#record" data-nav="record">대회·실적</a><a href="./#stories" data-nav="stories">학원 소식</a><a href="#sample" data-nav="sample" aria-current="page">샘플클래스</a><a href="#visit">오시는 길</a><a class="tel2" href="tel:024441854">전화 02-444-1854</a></nav></header>
+</div><nav class="mnav" aria-label="메뉴"><a href="./#curriculum" data-nav="curriculum">커리큘럼</a><a href="./#record" data-nav="record">대회·실적</a><a href="./#stories" data-nav="stories">학원 소식</a><a href="#sample" data-nav="sample" aria-current="page">샘플클래스</a><a href="#visit">오시는 길</a><a class="tel2" href="tel:024441854">전화 02-444-1854</a></nav></header>
 <main>
 
 <div class="view" data-view="sample" data-title="샘플클래스 신청 · 스타랩코딩학원 광진점">
@@ -1012,39 +996,6 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
           form.hidden = true; document.getElementById('applyDone').hidden = false; moCheck(document.getElementById('applyDone'));
           if (window.gtag) gtag('event', 'generate_lead', { form_name: 'sample_class' }); if (window.naverLead) naverLead();
           form.reset(); if (window.oaiLead) oaiLead();
-        })
-        .catch(function(){
-          moBusy(btn, false); btn.disabled = false; btn.textContent = '신청하기';
-          err.textContent = '신청을 보내지 못했습니다. 잠시 후 다시 시도하시거나 02-444-1854로 전화 주세요.';
-        });
-    });
-  }
-  /* 부트캠프 신청서 (2026-12-06): 같은 Apps Script로 kind=bootcamp를 보낸다 */
-  var bform = document.getElementById('bootForm');
-  if (bform) {
-    bform.elements['phone'].addEventListener('input', function(){
-      var d = this.value.replace(/\D/g, '').slice(0, 11);
-      this.value = d.length > 7 ? d.replace(/(\d{3})(\d{3,4})(\d{4})/, '$1-$2-$3') : d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d;
-    });
-    bform.addEventListener('submit', function(e){
-      e.preventDefault();
-      var f = bform.elements, err = document.getElementById('bferr'), btn = document.getElementById('bsubmit'), miss = [];
-      var how = Array.prototype.map.call(bform.querySelectorAll('input[name=how]:checked'), function(i){ return i.value; }).join(', ');
-      var d = { kind: 'bootcamp', name: f['name'].value.trim(), school: f['school'].value.trim(), grade: f['grade'].value, phone: f['phone'].value.trim(),
-                exp: f['exp'].value.trim(), how: how, memo: f['memo'].value.trim(), ref: window.SL_REF || '', website: f['website'].value,
-                agree: f['agree'].checked, page: location.pathname, src: window.SL_SRC || {} };
-      if (!d.name) miss.push('학생 이름'); if (!d.school) miss.push('학교'); if (!d.grade) miss.push('학년');
-      if (!/^01\d-?\d{3,4}-?\d{4}$/.test(d.phone)) miss.push('학부모 연락처');
-      if (!d.how) miss.push('알게 된 경로'); if (!d.agree) miss.push('개인정보 동의');
-      if (miss.length) { err.textContent = '아래 항목을 확인해 주세요: ' + miss.join(', '); moShake(err); return; }
-      err.textContent = ''; moBusy(btn, true); btn.disabled = true; btn.textContent = '보내는 중…';
-      fetch(window.FORM_ENDPOINT, { method: 'POST', body: JSON.stringify(d) })
-        .then(function(r){ return r.json(); })
-        .then(function(res){
-          if (!res || !res.ok) throw new Error('fail');
-          bform.hidden = true; document.getElementById('bootDone').hidden = false; moCheck(document.getElementById('bootDone'));
-          if (window.gtag) gtag('event', 'generate_lead', { form_name: 'bootcamp' }); if (window.naverLead) naverLead();
-          bform.reset();
         })
         .catch(function(){
           moBusy(btn, false); btn.disabled = false; btn.textContent = '신청하기';
