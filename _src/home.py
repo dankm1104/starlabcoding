@@ -1341,8 +1341,9 @@ def sample():
 def bootcamp_page(HEAD, ENDPOINT):
     """초등 로봇 부트캠프 마감 안내 (bootcamp.html). 2026-12-30 원장 "부트캠프 신청링크 누르면, 본 과정은 마감입니다. 라고 보이게".
     블로그·당근·런즈 등에 퍼진 신청 링크가 모두 이 주소라 주소는 그대로 두고 신청서만 뺐다"""
-    main = f'''<section class="phero"><div class="cols">
-  {phero('초등 로봇 부트캠프', '본 과정은 마감입니다.', '', btns(pill('샘플클래스 신청', '#sample')))}
+    main = f'''<style>.phero .sub{{max-width:none}}.sub>span{{display:inline-block}}</style>
+<section class="phero"><div class="cols">
+  {phero('초등 로봇 부트캠프', '본 과정은 마감입니다.', '<span>코딩이 처음이어도 괜찮습니다.</span> <span>샘플클래스에서 로봇을 직접 만들고 움직여&nbsp;보세요.</span>', btns(pill('샘플클래스 신청', '#sample')))}
 </div></section>'''
     return relink(shell(HEAD, ENDPOINT, main, start=''), './', '')
 
