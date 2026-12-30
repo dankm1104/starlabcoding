@@ -38,13 +38,12 @@ if (window.slTrack) {
   window.gtag = function () { dataLayer.push(arguments); };
   gtag('js', new Date());
   gtag('config', '@@GA@@');
-  // 버튼 클릭 기록: 전화, 부트캠프(띠·메뉴·팝업, link_url의 via로 갈림), 샘플클래스 신청, 카카오톡, 지도
+  // 버튼 클릭 기록: 전화, 샘플클래스 신청, 카카오톡, 지도
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a');
     if (!a) return;
     var h = a.getAttribute('href') || '';
     var name = h.indexOf('tel:') === 0 ? 'phone_click'
-      : /bootcamp\\.html/.test(h) ? 'bootcamp_click'
       : /sub01-03-04|sample\\.html|#sample$/.test(h) ? 'sample_class_click'
       : h.indexOf('pf.kakao.com') > -1 ? 'kakao_click'
       : /map\\.kakao|map\\.naver/.test(h) ? 'map_click' : '';
@@ -342,13 +341,13 @@ write(f"{OUT}/sample.html", homepage.sample_page(head_of("샘플클래스 신청
       "스타랩코딩학원 광진점 샘플클래스 신청. 유치부·초등·중학생 로봇·코딩 수업(초등·중등 90분, 유치부 60분). 참가비 30,000원.",
       "sample.html", ld(sample_ld)), FORM_ENDPOINT))
 
-# 초등 로봇 부트캠프 신청 (2026-12-06 원장): 샘플클래스와 같은 Apps Script로 kind='bootcamp'를 보낸다
-write(f"{OUT}/bootcamp.html", homepage.bootcamp_page(head_of("초등 로봇 부트캠프 신청 | 광진구 스타랩코딩학원",
-      "스타랩코딩학원 광진점 초등 로봇 부트캠프 신청. 초등 3~5학년, 1월 5일(화)부터 겨울방학 화·수 오전 10시~12시 8회, 한 반 최대 4명, 레고 스파이크 프라임.",
-      "bootcamp.html", ""), FORM_ENDPOINT))
+# 초등 로봇 부트캠프 마감 안내 (2026-12-30 원장): 퍼진 신청 링크로 온 사람에게 보여 준다. 메뉴·사이트맵에 넣지 않는다(noindex)
+bc_head = head_of("초등 로봇 부트캠프 마감 | 광진구 스타랩코딩학원", "스타랩코딩학원 광진점 초등 로봇 부트캠프는 마감되었습니다.", "bootcamp.html", "")
+bc_head = re.sub(r'(<meta name="robots" content=")[^"]*', r'\1noindex', bc_head)
+write(f"{OUT}/bootcamp.html", homepage.bootcamp_page(bc_head, FORM_ENDPOINT))
 
 # 당근 광고 랜딩 (2026-12-10 원장 "픽스 진행"): 폰 한 장짜리 샘플클래스 신청 페이지. 메뉴·사이트맵에 넣지 않는다(noindex)
-# 광고별 첫 화면은 주소 끝 ?ad=camp|seven 또는 utm_content. 그림은 img/start/ (수업 실사·영상만, AI 그림 금지)
+# 광고별 첫 화면은 주소 끝 ?ad=seven 또는 utm_content. 그림은 img/start/ (수업 실사·영상만, AI 그림 금지)
 write(f"{OUT}/start.html", open("start.html", encoding="utf-8").read()
       .replace("__GA__", GA_ID).replace("__FORM_ENDPOINT__", FORM_ENDPOINT).replace("__SRC_JS__", homepage.SRC_JS.strip()))
 
@@ -371,7 +370,7 @@ bots = ["Googlebot", "Google-Extended", "Yeti", "GPTBot", "OAI-SearchBot", "Chat
 robots = "".join(f"User-agent: {b}\nAllow: /\n\n" for b in bots) + "User-agent: *\nAllow: /\n"
 if DOMAIN:
     robots += f"\nSitemap: {DOMAIN}/sitemap.xml\n"
-    urls = [("", date.today().isoformat()), ("sample.html", date.today().isoformat()), ("bootcamp.html", date.today().isoformat()), ("en.html", date.today().isoformat()), ("posts/", posts[0]["date"])] + [(f"posts/{p['slug']}.html", p["date"]) for p in posts]
+    urls = [("", date.today().isoformat()), ("sample.html", date.today().isoformat()), ("en.html", date.today().isoformat()), ("posts/", posts[0]["date"])] + [(f"posts/{p['slug']}.html", p["date"]) for p in posts]
     write(f"{OUT}/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + "".join(f"  <url><loc>{DOMAIN}/{u}</loc><lastmod>{m}</lastmod></url>\n" for u, m in urls) + "</urlset>\n")
 write(f"{OUT}/robots.txt", robots)
