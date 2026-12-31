@@ -43,6 +43,17 @@ if(!t&&!o.l&&!own)t=a?{a:a}:{d:1};
 if(t){if(a&&!t.a)t.a=a;t.t=now;t.p=location.pathname.slice(0,60);if(!o.f)o.f=t;o.l=t;try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}}
 }catch(e){}
 window.SL_SRC=o})();
+/* 태어난 해 목록: 홈페이지 신청서와 같은 코드 */
+window.slBirth=function(now){
+  var t=new Date((now||Date.now())+324e5),y=t.getUTCFullYear(),early=t.getUTCMonth()<2,sy=early?y-1:y,out=[];
+  function g(n){return n<8?'7세':n<14?'초'+(n-7):n<17?'중'+(n-13):'고'+(n-16)}
+  for(var b=y-6;sy-b+1<=16;b--){var a=y-b+1,v=a<8?'7세':(early?'예비':'')+g(a);out.push({b:b,v:v,l:a<8&&!early?'7세·예비초1':v,g:g(sy-b+1)})}
+  return out};
+window.slBirthFill=function(sel){
+  var L=slBirth();
+  function add(v,t,o){var e=document.createElement('option');e.value=v;e.textContent=t;if(o){e.setAttribute('data-g',o.g);e.setAttribute('data-v',o.v)}sel.appendChild(e)}
+  add('young',(L[0].b+1)+'년생 이후 (6세 이하)');
+  L.forEach(function(o){add(o.b,o.b+'년생 ('+o.l+')',o)})};
 </script>
 <style>
 /* VOICE: 동네 학부모에게 건네는 학원 안내 한 장. 차분하고 사실만.
@@ -147,12 +158,12 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--o);outline-offset:3
 .slotbox,.slots{display:flex;flex-direction:column;gap:10px}
 .srow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .sd{font-size:13.5px;font-weight:600;color:var(--g5);min-width:48px}
-.srow[hidden],.t[hidden],.slotbox[hidden],.otherin[hidden],.af[hidden],.done[hidden],.hint[hidden]{display:none}
+.srow[hidden],.t[hidden],.slotbox[hidden],.otherin[hidden],.af[hidden],.done[hidden],.hint[hidden],.young-note[hidden],.af.young>:not(.keep){display:none}
+.young-note{background:var(--tint);border-radius:10px;padding:14px 16px;font-size:16px;font-weight:600;line-height:1.6;word-break:keep-all;text-wrap:balance}
 .other{display:flex;flex-direction:column;gap:8px;margin-top:4px}
 .other .t{align-self:flex-start}
 .otherin{display:flex;flex-direction:column;gap:6px}
 .hint{font-size:13px;color:var(--g5)}
-.hint.mine{color:var(--oi)}
 .agree{background:var(--sand);border-radius:16px;padding:18px 18px;display:flex;flex-direction:column;gap:12px;font-size:14px}
 .agree ul{margin:0;padding-left:18px;color:rgba(28,28,30,.8);display:flex;flex-direction:column;gap:4px}
 .agree dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
@@ -241,7 +252,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--o);outline-offset:3
   <h2>처음이라면 샘플클래스로<br>먼저 경험해 보세요</h2>
   <p class="lead" style="color:var(--ink)">정규수업과 같은 교구와 방식으로 작품 하나를 직접 완성해 봅니다.</p>
   <dl class="facts">
-    <div><dt>대상</dt><dd>유치부 · 초등학생 · 중학생<small>코딩 경험이 없어도 됩니다</small></dd></div>
+    <div><dt>대상</dt><dd>7세(예비초1) ~ 중학생<small>코딩 경험이 없어도 됩니다</small></dd></div>
     <div><dt>시간</dt><dd>90분<small>유치부는 60분</small></dd></div>
   </dl>
   <p class="note">신청을 남겨 주시면 확인 후 전화로 수업 시간을 안내해 드립니다.</p>
@@ -272,11 +283,12 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--o);outline-offset:3
   <p class="lab">샘플클래스 신청</p>
   <h2>샘플클래스 신청서</h2>
   <form class="af" id="applyForm" novalidate method="post" onsubmit="return false">
-    <label class="fd"><span class="fl">학생 이름<em>필수</em></span><input type="text" name="name" maxlength="30" autocomplete="off" required></label>
-    <label class="fd"><span class="fl">학년<em>필수</em></span><select name="grade" required><option value="">선택해 주세요</option><option value="7세">7세</option><option>초1</option><option>초2</option><option>초3</option><option>초4</option><option>초5</option><option>초6</option><option>중1</option><option>중2</option><option>중3</option></select><span class="hint mine" id="gradeHint" hidden>학년이 맞는지 확인해 주세요.</span></label>
+    <label class="fd keep"><span class="fl">학생 이름<em>필수</em></span><input type="text" name="name" maxlength="30" autocomplete="off" required></label>
+    <label class="fd keep"><span class="fl">태어난 해<em>필수</em></span><select name="birth" required><option value="">선택해 주세요</option></select></label>
+    <p class="young-note keep" id="youngNote" role="status" hidden>수업편성 및 체험수업은 <span style="white-space:nowrap">7세(예비초1)부터</span> 가능합니다.</p>
     <label class="fd"><span class="fl">보호자 연락처<em>필수</em></span><input type="tel" name="phone" inputmode="numeric" placeholder="010-0000-0000" maxlength="13" required></label>
     <div class="fd"><span class="fl">코딩·로봇 경험<em>필수</em></span><div class="tg"><label class="t"><input type="checkbox" name="exp" value="처음이에요"><span>처음이에요</span></label><label class="t"><input type="checkbox" name="exp" value="엔트리·스크래치"><span>엔트리·스크래치</span></label><label class="t"><input type="checkbox" name="exp" value="로봇코딩"><span>로봇코딩</span></label><label class="t"><input type="checkbox" name="exp" value="파이썬·C언어"><span>파이썬·C언어</span></label></div><p class="hint">해 본 것을 모두 골라 주세요.</p></div>
-    <div class="fd"><span class="fl">가능한 요일과 시간<em>필수</em></span><p class="hint" id="slotNeed">학년을 고르면 그 학년이 들을 수 있는 요일과 시간이 나옵니다.</p><div class="slotbox" id="slotBox" hidden><div class="tg"><label class="t"><input type="checkbox" name="days" value="화"><span>화</span></label><label class="t"><input type="checkbox" name="days" value="수"><span>수</span></label><label class="t"><input type="checkbox" name="days" value="목"><span>목</span></label><label class="t"><input type="checkbox" name="days" value="금"><span>금</span></label><label class="t"><input type="checkbox" name="days" value="토"><span>토</span></label></div><div class="slots"><div class="srow" data-day="화" hidden><span class="sd">화요일</span><div class="tg"><label class="t"><input type="checkbox" name="times" value="2:30" data-day="화" data-g="all"><span>오후 2:30</span></label><label class="t"><input type="checkbox" name="times" value="4:00" data-day="화" data-g="초5 초6 중1 중2 중3"><span>오후 4:00</span></label><label class="t"><input type="checkbox" name="times" value="5:30" data-day="화" data-g="초5 초6 중1 중2 중3"><span>오후 5:30</span></label><label class="t"><input type="checkbox" name="times" value="7:00" data-day="화" data-g="all"><span>오후 7:00</span></label></div></div><div class="srow" data-day="수" hidden><span class="sd">수요일</span><div class="tg"><label class="t"><input type="checkbox" name="times" value="2:30" data-day="수" data-g="초3"><span>오후 2:30</span></label><label class="t"><input type="checkbox" name="times" value="5:00" data-day="수" data-g="초2 중1 중2 중3"><span>오후 5:00</span></label><label class="t"><input type="checkbox" name="times" value="6:30" data-day="수" data-g="초5 초6 중1 중2 중3"><span>오후 6:30</span></label></div></div><div class="srow" data-day="목" hidden><span class="sd">목요일</span><div class="tg"><label class="t"><input type="checkbox" name="times" value="2:00" data-day="목" data-g="초1 초2"><span>오후 2:00</span></label><label class="t"><input type="checkbox" name="times" value="4:00" data-day="목" data-g="7세 초4 초5 초6"><span>오후 4:00</span></label><label class="t"><input type="checkbox" name="times" value="5:30" data-day="목" data-g="초1 초3"><span>오후 5:30</span></label><label class="t"><input type="checkbox" name="times" value="7:00" data-day="목" data-g="초6 중1 중2 중3"><span>오후 7:00</span></label></div></div><div class="srow" data-day="금" hidden><span class="sd">금요일</span><div class="tg"><label class="t"><input type="checkbox" name="times" value="2:00" data-day="금" data-g="all"><span>오후 2:00</span></label><label class="t"><input type="checkbox" name="times" value="3:30" data-day="금" data-g="초4 초5 초6"><span>오후 3:30</span></label><label class="t"><input type="checkbox" name="times" value="6:00" data-day="금" data-g="초6 중1 중2 중3"><span>오후 6:00</span></label></div></div><div class="srow" data-day="토" hidden><span class="sd">토요일</span><div class="tg"><label class="t"><input type="checkbox" name="times" value="10:00" data-day="토" data-g="초2 초3 초4 초5 초6"><span>오전 10:00</span></label><label class="t"><input type="checkbox" name="times" value="11:30" data-day="토" data-g="초5 초6 중1 중2 중3"><span>오전 11:30</span></label><label class="t"><input type="checkbox" name="times" value="1:00" data-day="토" data-g="초1 초4 초5 초6 중1 중2 중3"><span>오후 1:00</span></label><label class="t"><input type="checkbox" name="times" value="2:30" data-day="토" data-g="초3 초6 중1 중2 중3"><span>오후 2:30</span></label></div></div></div><div class="other"><label class="t"><input type="checkbox" name="other"><span>다른 시간을 원해요</span></label><div class="otherin" id="otherIn" hidden><input type="text" name="otherTime" maxlength="40" autocomplete="off" placeholder="원하는 요일과 시간 (예: 수요일 오후 4시)"><p class="hint">맞춰 드릴 수 있는지 확인해 연락드립니다.</p></div></div><p class="hint">요일을 고르면 그 요일 수업 시간이 나옵니다.<br>요일과 시간 모두 여러 개를 골라도 됩니다.<br>일요일과 월요일에는 샘플클래스를 하지 않습니다.</p></div></div>
+    <div class="fd"><span class="fl">가능한 요일과 시간<em>필수</em></span><p class="hint" id="slotNeed">태어난 해를 고르면 들을 수 있는 요일과 시간이 나옵니다.</p><div class="slotbox" id="slotBox" hidden><div class="tg"><label class="t"><input type="checkbox" name="days" value="화"><span>화</span></label><label class="t"><input type="checkbox" name="days" value="수"><span>수</span></label><label class="t"><input type="checkbox" name="days" value="목"><span>목</span></label><label class="t"><input type="checkbox" name="days" value="금"><span>금</span></label><label class="t"><input type="checkbox" name="days" value="토"><span>토</span></label></div><div class="slots"><div class="srow" data-day="화" hidden><span class="sd">화요일</span><div class="tg"><label class="t"><input type="checkbox" name="times" value="2:30" data-day="화" data-g="all"><span>오후 2:30</span></label><label class="t"><input type="checkbox" name="times" value="4:00" data-day="화" data-g="초5 초6 중1 중2 중3"><span>오후 4:00</span></label><label class="t"><input type="checkbox" name="times" value="5:30" data-day="화" data-g="초5 초6 중1 중2 중3"><span>오후 5:30</span></label><label class="t"><input type="checkbox" name="times" value="7:00" data-day="화" data-g="all"><span>오후 7:00</span></label></div></div><div class="srow" data-day="수" hidden><span class="sd">수요일</span><div class="tg"><label class="t"><input type="checkbox" name="times" value="2:30" data-day="수" data-g="초3"><span>오후 2:30</span></label><label class="t"><input type="checkbox" name="times" value="5:00" data-day="수" data-g="초2 중1 중2 중3"><span>오후 5:00</span></label><label class="t"><input type="checkbox" name="times" value="6:30" data-day="수" data-g="초5 초6 중1 중2 중3"><span>오후 6:30</span></label></div></div><div class="srow" data-day="목" hidden><span class="sd">목요일</span><div class="tg"><label class="t"><input type="checkbox" name="times" value="2:00" data-day="목" data-g="초1 초2"><span>오후 2:00</span></label><label class="t"><input type="checkbox" name="times" value="4:00" data-day="목" data-g="7세 초4 초5 초6"><span>오후 4:00</span></label><label class="t"><input type="checkbox" name="times" value="5:30" data-day="목" data-g="초1 초3"><span>오후 5:30</span></label><label class="t"><input type="checkbox" name="times" value="7:00" data-day="목" data-g="초6 중1 중2 중3"><span>오후 7:00</span></label></div></div><div class="srow" data-day="금" hidden><span class="sd">금요일</span><div class="tg"><label class="t"><input type="checkbox" name="times" value="2:00" data-day="금" data-g="all"><span>오후 2:00</span></label><label class="t"><input type="checkbox" name="times" value="3:30" data-day="금" data-g="초4 초5 초6"><span>오후 3:30</span></label><label class="t"><input type="checkbox" name="times" value="6:00" data-day="금" data-g="초6 중1 중2 중3"><span>오후 6:00</span></label></div></div><div class="srow" data-day="토" hidden><span class="sd">토요일</span><div class="tg"><label class="t"><input type="checkbox" name="times" value="10:00" data-day="토" data-g="초2 초3 초4 초5 초6"><span>오전 10:00</span></label><label class="t"><input type="checkbox" name="times" value="11:30" data-day="토" data-g="초5 초6 중1 중2 중3"><span>오전 11:30</span></label><label class="t"><input type="checkbox" name="times" value="1:00" data-day="토" data-g="초1 초4 초5 초6 중1 중2 중3"><span>오후 1:00</span></label><label class="t"><input type="checkbox" name="times" value="2:30" data-day="토" data-g="초3 초6 중1 중2 중3"><span>오후 2:30</span></label></div></div></div><div class="other"><label class="t"><input type="checkbox" name="other"><span>다른 시간을 원해요</span></label><div class="otherin" id="otherIn" hidden><input type="text" name="otherTime" maxlength="40" autocomplete="off" placeholder="원하는 요일과 시간 (예: 수요일 오후 4시)"><p class="hint">맞춰 드릴 수 있는지 확인해 연락드립니다.</p></div></div><p class="hint">요일을 고르면 그 요일 수업 시간이 나옵니다.<br>요일과 시간 모두 여러 개를 골라도 됩니다.<br>일요일과 월요일에는 샘플클래스를 하지 않습니다.</p></div></div>
     <div class="fd"><span class="fl">소개해 주신 분</span><input type="text" name="refname" maxlength="40" autocomplete="off" placeholder="예: 홍길동 학생 학부모"><p class="hint">학원을 소개받아 오셨다면 적어 주세요.</p></div>
     <label class="fd"><span class="fl">남기실 말씀</span><textarea name="memo" maxlength="500" placeholder="궁금한 점이나 미리 알려 주실 내용을 적어 주세요."></textarea></label>
     <div class="agree">
@@ -285,7 +297,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--o);outline-offset:3
       <label class="ck"><input type="checkbox" name="confirm"><span>위 내용을 확인했습니다 <em>필수</em></span></label>
     </div>
     <div class="agree">
-      <dl><dt>수집 항목</dt><dd>학생 이름, 학년, 보호자 연락처, 코딩·로봇 경험, 가능한 요일과 시간대, 소개해 주신 분, 남기신 말씀</dd>
+      <dl><dt>수집 항목</dt><dd>학생 이름, 태어난 해, 보호자 연락처, 코딩·로봇 경험, 가능한 요일과 시간대, 소개해 주신 분, 남기신 말씀</dd>
       <dt>이용 목적</dt><dd>샘플클래스 일정 안내, 상담과 상담 이력 관리</dd>
       <dt>보유 기간</dt><dd>상담 이력으로 보관하며, 삭제를 요청하시면 바로 파기합니다</dd></dl>
       <p class="hint">동의하지 않으셔도 됩니다. 이 경우 온라인 신청은 어렵고, 전화(02-444-1854)로 신청하실 수 있습니다.</p>
@@ -332,16 +344,15 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--o);outline-offset:3
 
   /* 학년별 수업 (홈페이지 커리큘럼 문장 그대로) */
   const GR = [
-    { k: '7세', pick: '7세', img: 'img/start/P152.jpg', alt: '유치부 학생이 기어 장치를 만드는 손', t: '유치부 · STEAM', l: '손으로 만들고 실험하며 기초 로봇공학의 원리를 익힙니다.', kit: '브릭큐 에센셜 · VEX123 · 얼리 심플머신' },
-    { k: '초1~2', pick: '초1', img: 'img/start/P53.jpg', alt: '기어로 움직이는 얼굴 로봇을 만드는 손', t: '초1~ · 로봇코딩 에센셜', l: '로봇코딩의 기초와 컴퓨터 활용 습관을 쌓습니다.', kit: '스파이크 에센셜 · 엔트리 · COS · 레고 과학교실' },
-    { k: '초3~4', pick: '초3', img: 'img/start/P136.jpg', alt: '학생이 만든 바퀴 달린 스파이크 로봇', t: '초3~ · 로봇코딩 프라임', l: '센서로 판단하는 로봇 제어를 익히고 파이썬으로 올라갑니다.', kit: '스파이크 프라임 · 레고 물리학 · 대회 프로젝트' },
-    { k: '초5~6', pick: '초5', img: 'img/start/grade-56.jpg', alt: '학생이 만든 스파이크 프라임 로봇', t: '초5~ · 파이썬 · AI 로보틱스', l: '텍스트 코딩으로 넘어와 로봇을 더 정밀하게 다루고, 카메라로 보고 판단하는 로봇까지 만듭니다.', kit: '파이썬 문법과 알고리즘 · COS Pro · 머신러닝 기초' },
-    { k: '중학생', pick: '중1', img: 'img/start/V19.jpg', alt: '아두이노 보드에 선을 연결하는 손', t: '중2~ · C · 임베디드', l: 'C언어와 MCU로 실제 하드웨어를 직접 움직입니다.', kit: 'C 문법과 자료구조 · MCU 하드웨어 제어 · 임베디드 프로젝트' }
+    { k: '7세', img: 'img/start/P152.jpg', alt: '유치부 학생이 기어 장치를 만드는 손', t: '유치부 · STEAM', l: '손으로 만들고 실험하며 기초 로봇공학의 원리를 익힙니다.', kit: '브릭큐 에센셜 · VEX123 · 얼리 심플머신' },
+    { k: '초1~2', img: 'img/start/P53.jpg', alt: '기어로 움직이는 얼굴 로봇을 만드는 손', t: '초1~ · 로봇코딩 에센셜', l: '로봇코딩의 기초와 컴퓨터 활용 습관을 쌓습니다.', kit: '스파이크 에센셜 · 엔트리 · COS · 레고 과학교실' },
+    { k: '초3~4', img: 'img/start/P136.jpg', alt: '학생이 만든 바퀴 달린 스파이크 로봇', t: '초3~ · 로봇코딩 프라임', l: '센서로 판단하는 로봇 제어를 익히고 파이썬으로 올라갑니다.', kit: '스파이크 프라임 · 레고 물리학 · 대회 프로젝트' },
+    { k: '초5~6', img: 'img/start/grade-56.jpg', alt: '학생이 만든 스파이크 프라임 로봇', t: '초5~ · 파이썬 · AI 로보틱스', l: '텍스트 코딩으로 넘어와 로봇을 더 정밀하게 다루고, 카메라로 보고 판단하는 로봇까지 만듭니다.', kit: '파이썬 문법과 알고리즘 · COS Pro · 머신러닝 기초' },
+    { k: '중학생', img: 'img/start/V19.jpg', alt: '아두이노 보드에 선을 연결하는 손', t: '중2~ · C · 임베디드', l: 'C언어와 MCU로 실제 하드웨어를 직접 움직입니다.', kit: 'C 문법과 자료구조 · MCU 하드웨어 제어 · 임베디드 프로젝트' }
   ];
-  let curG = null;
   $('chips').innerHTML = GR.map((g, i) => '<button type="button" data-i="' + i + '" aria-pressed="false">' + g.k + '</button>').join('');
   function showGrade(i, byUser) {
-    const g = GR[i]; curG = g;
+    const g = GR[i];
     Array.prototype.forEach.call($('chips').children, (b, j) => b.setAttribute('aria-pressed', j === i ? 'true' : 'false'));
     $('gPic').src = g.img; $('gPic').alt = g.alt;
     $('gT').textContent = g.t; $('gL').textContent = g.l; $('gK').textContent = g.kit;
@@ -349,7 +360,6 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--o);outline-offset:3
     if (byUser) track('grade_select', { grade: g.k });
   }
   $('chips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showGrade(+b.dataset.i, true); });
-  $('gCta').addEventListener('click', () => { if (curG) setGrade(curG.pick); });
 
   /* 첫 화면 바꾸기 */
   function applyAd(k) {
@@ -413,8 +423,11 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--o);outline-offset:3
     const d = this.value.replace(/\D/g, '').slice(0, 11);
     this.value = d.length > 7 ? d.replace(/(\d{3})(\d{3,4})(\d{4})/, '$1-$2-$3') : d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d;
   });
+  const birth = form.elements['birth']; slBirthFill(birth);
+  function bornAs(k) { const o = birth.options[birth.selectedIndex]; return (o && o.getAttribute(k)) || ''; }
   function fitGrade() {   /* 학년에 맞는 반이 있는 시간만 보인다 */
-    const g = form.elements['grade'].value;
+    const g = bornAs('data-g'), young = birth.value === 'young';
+    form.classList.toggle('young', young); $('youngNote').hidden = !young;   /* 7세보다 어리면 안내만 남긴다 (원장, 2026-12-31) */
     $('slotBox').hidden = !g; $('slotNeed').hidden = !!g;
     form.querySelectorAll('input[name=times]').forEach((i) => {
       const ok = !!g && (i.getAttribute('data-g') === 'all' || (' ' + i.getAttribute('data-g') + ' ').indexOf(' ' + g + ' ') >= 0);
@@ -426,11 +439,10 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--o);outline-offset:3
       const row = form.querySelector('.srow[data-day="' + i.value + '"]'); if (row) row.hidden = !i.checked;
     });
   }
-  function setGrade(v) { form.elements['grade'].value = v; $('gradeHint').hidden = false; fitGrade(); }
   fitGrade();
   form.addEventListener('change', (e) => {
     const t = e.target;
-    if (t.name === 'grade') { $('gradeHint').hidden = true; fitGrade(); return; }
+    if (t.name === 'birth') { fitGrade(); return; }
     if (t.name === 'other') {
       $('otherIn').hidden = !t.checked;
       if (t.checked) form.elements['otherTime'].focus(); else form.elements['otherTime'].value = '';
@@ -468,12 +480,12 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--o);outline-offset:3
     moCheck($('applyDone'));
   }
   form.addEventListener('submit', (e) => {
-    e.preventDefault();
+    e.preventDefault(); if (birth.value === 'young') return;
     const f = form.elements, err = $('ferr'), btn = $('fsubmit'), miss = [];
-    const d = { name: f['name'].value.trim(), grade: f['grade'].value, phone: f['phone'].value.trim(), exp: picked('exp'), days: picked('days'), times: wish(),
+    const d = { name: f['name'].value.trim(), birth: birth.value, grade: bornAs('data-v'), phone: f['phone'].value.trim(), exp: picked('exp'), days: picked('days'), times: wish(),
       memo: f['memo'].value.trim(), ref: '', refname: f['refname'].value.trim(), website: f['website'].value, confirm: f['confirm'].checked, agree: f['agree'].checked,
       page: location.pathname + '#apply', ad: AD, src: window.SL_SRC || {} };
-    if (!d.name) miss.push('학생 이름'); if (!d.grade) miss.push('학년');
+    if (!d.name) miss.push('학생 이름'); if (!d.birth) miss.push('태어난 해');
     if (!/^01\d-?\d{3,4}-?\d{4}$/.test(d.phone)) miss.push('보호자 연락처');
     if (!d.exp) miss.push('코딩·로봇 경험');
     if (f['other'].checked) { if (!f['otherTime'].value.trim()) miss.push('원하는 다른 시간'); }
@@ -486,13 +498,13 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--o);outline-offset:3
     fetch(window.FORM_ENDPOINT, { method: 'POST', body: JSON.stringify(d) })
       .then((r) => r.json())
       .then((res) => {
-        if (!res || !res.ok) throw new Error('fail');
+        if (!res || !res.ok) throw new Error(res && res.error);
         track('generate_lead', { form_name: 'daangn_landing' });
         form.reset(); finish();
       })
-      .catch(() => {
+      .catch((x) => {
         moBusy(btn, false); btn.disabled = false; btn.textContent = '신청하기';
-        err.textContent = '신청을 보내지 못했습니다. 잠시 후 다시 시도하시거나 02-444-1854로 전화 주세요.';
+        err.textContent = x.message === 'young' ? $('youngNote').textContent : '신청을 보내지 못했습니다. 잠시 후 다시 시도하시거나 02-444-1854로 전화 주세요.';
       });
   });
 }

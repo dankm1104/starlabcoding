@@ -9,11 +9,12 @@ const TAB = '명단Metadata';
 const REF_BOOK_ID = '1I1aI4I5FTgV6jH2TurtAYZt45jmIZKr-POmOguZE4t4';   // 스타랩 소개 링크 (원장 전용: 링크 값 | 소개한 분)
 // 명단Metadata 열: 번호 | 학생이름 | 학생 나이(해당년도 기준, 세는 나이) | 전화 번호 | 날짜(9월 30일) | 접근 경로 | 특이사항
 // 유입(2026-11-19 원장): 사이트가 방문 경로(p.src)를 같이 보내면 특이사항 끝에 '유입: …', 메일에 '유입 경로: …'로 적는다. 신청자가 적는 칸은 없다
+// 태어난 해(2026-12-31 원장): 신청서가 p.birth(4자리)를 보내면 나이를 '올해 - 태어난 해 + 1'로 셈하고 특이사항·메일에 'OOOO년생'을 적는다. 7세보다 어리면 적지 않고 error 'young'. birth가 없는 옛 화면은 전처럼 학년으로 셈한다
 // 막는 장치(2026-12-22): 이름·학년은 수식으로 돌지 않게 글자로만 적는다. 신청이 몰리면(한 시간 HOUR_MAX·하루 DAY_MAX 초과) 상담인명부 대신
 //   원장 드라이브의 '스타랩 밀린 신청' 시트에 적고, 메일은 한 통으로 묶는다. 시트에 적혔으면 메일이 실패해도 신청한 분께는 '접수됨'으로 답한다
 // 고칠 때: 코드 전체 교체 → 저장 → setup 한 번 실행(권한 확인) → 배포 관리 → 연필 → 버전 '새 버전' → 배포 (주소 유지). 웹앱 주소를 열어 VER 확인
 
-const VER = '2026-12-22';
+const VER = '2026-12-31';
 const HOUR_MAX = 15, DAY_MAX = 40;        // 상담인명부에 바로 적는 신청 수 (보통 하루 0~3건)
 const SPILL_MAX = 2000;                   // 하루에 따로 적는 신청 수. 이것도 넘으면 화면에 전화번호 안내가 뜬다
 const SPILL_NAME = '스타랩 밀린 신청';
@@ -45,10 +46,16 @@ function sample(p) {
   if (!v.name || !v.grade || !/^01\d-?\d{3,4}-?\d{4}$/.test(v.phone) || !p.agree || !p.confirm) {
     return out({ ok: false, error: 'invalid' });
   }
-  v.refwho = who(v.ref);
   const now = new Date();
+  const birth = /^20\d\d$/.test(p.birth) ? Number(p.birth) : 0;
+  if (birth) {
+    v.age = Number(Utilities.formatDate(now, 'Asia/Seoul', 'yyyy')) - birth + 1;   // 세는 나이
+    if (v.age < 7) return out({ ok: false, error: 'young' });
+  }
+  const born = birth ? [birth + '년생'] : [];
+  v.refwho = who(v.ref);
   const from = source(p.src, now);
-  const note = ['홈페이지 샘플클래스 신청', v.grade, '경험: ' + v.exp, '가능 요일: ' + v.days, '희망 시간: ' + v.times]
+  const note = ['홈페이지 샘플클래스 신청'].concat(born, [v.grade, '경험: ' + v.exp, '가능 요일: ' + v.days, '희망 시간: ' + v.times])
     .concat(v.memo ? ['남기신 말씀: ' + v.memo] : []).concat(intro(v) ? ['소개: ' + intro(v)] : []).concat(from ? ['유입: ' + from] : []).join(', ');
 
   return save(v, now, note, {
@@ -57,7 +64,7 @@ function sample(p) {
       '광진점 홈페이지로 샘플클래스 신청이 들어왔습니다.',
       '',
       '학생 이름: ' + v.name,
-      '학년: ' + v.grade,
+      '학년: ' + v.grade + (birth ? ' (' + birth + '년생)' : ''),
       '보호자 연락처: ' + v.phone,
       '코딩·로봇 경험: ' + v.exp,
       '가능한 요일: ' + v.days,
@@ -112,7 +119,7 @@ function bootcamp(p) {
 // 시트에 적고 메일로 알린다. 답은 시트에 적혔는지로만 정한다
 function save(v, now, note, mail) {
   const props = PropertiesService.getScriptProperties();
-  const row = [v.name, age(v.grade), v.phone, Utilities.formatDate(now, 'Asia/Seoul', 'M월 d일'), '온라인문의', note];
+  const row = [v.name, v.age ? String(v.age) : age(v.grade), v.phone, Utilities.formatDate(now, 'Asia/Seoul', 'M월 d일'), '온라인문의', note];
   let spill = null, t = { quiet: false, left: 0 };
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
