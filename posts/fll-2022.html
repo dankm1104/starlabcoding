@@ -579,7 +579,8 @@ input,select,textarea,button{font:inherit;color:inherit}
 .pill.busy::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;box-sizing:border-box;border-radius:50%;border:2px solid var(--ink);border-right-color:transparent;opacity:.6;animation:moSpin .7s linear infinite}
 @keyframes moSpin{to{transform:rotate(360deg)}}
 .done h3{font-size:28px;font-weight:600;letter-spacing:-.03em}.done p{color:var(--g5)}
-.done[hidden],.af[hidden]{display:none}
+.done[hidden],.af[hidden],.young-note[hidden],.af.young>:not(.keep){display:none}
+.young-note{background:#FFF4E6;border-radius:10px;padding:14px 16px;font-size:16px;font-weight:600;line-height:1.6;word-break:keep-all;text-wrap:balance}
 .refok{font-size:15px;font-weight:600;color:var(--oi)}
 .formcard .done{border:0;padding:32px 0}
 .aside{background:var(--sand);border-radius:24px;padding:32px;display:flex;flex-direction:column;align-items:flex-start;gap:18px;position:sticky;top:76px}
@@ -876,8 +877,11 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
       var d = this.value.replace(/\D/g, '').slice(0, 11);
       this.value = d.length > 7 ? d.replace(/(\d{3})(\d{3,4})(\d{4})/, '$1-$2-$3') : d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d;
     });
+    var birth = form.elements['birth']; slBirthFill(birth);
+    function bornAs(k){ var o = birth.options[birth.selectedIndex]; return (o && o.getAttribute(k)) || ''; }
     function fitGrade(){   /* 학년에 맞는 반이 있는 시간만 보인다. 반 없는 시간(data-g=all)은 모든 학년 (원장, 2026-11-24) */
-      var g = form.elements['grade'].value;
+      var g = bornAs('data-g'), young = birth.value === 'young';
+      form.classList.toggle('young', young); document.getElementById('youngNote').hidden = !young;   /* 7세보다 어리면 안내만 남긴다 (원장, 2026-12-31) */
       document.getElementById('slotBox').hidden = !g; document.getElementById('slotNeed').hidden = !!g;
       Array.prototype.forEach.call(form.querySelectorAll('input[name=times]'), function(i){
         var ok = !!g && (i.getAttribute('data-g') === 'all' || (' ' + i.getAttribute('data-g') + ' ').indexOf(' ' + g + ' ') >= 0);
@@ -892,7 +896,7 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
     fitGrade();
     form.addEventListener('change', function(e){
       var t = e.target;
-      if (t.name === 'grade') { fitGrade(); return; }
+      if (t.name === 'birth') { fitGrade(); return; }
       if (t.name === 'other') {   /* 목록에 없는 시간도 받는다 (원장, 2026-11-24 "저기 있는 시간 이외를 원할수도 있잖아") */
         document.getElementById('otherIn').hidden = !t.checked;
         if (t.checked) form.elements['otherTime'].focus(); else form.elements['otherTime'].value = '';
@@ -907,15 +911,15 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
       Array.prototype.forEach.call(form.querySelectorAll('input[name=exp]'), function(i){ if (i !== t && (t.value === '처음이에요' || i.value === '처음이에요')) i.checked = false; });
     });
     form.addEventListener('submit', function(e){
-      e.preventDefault();
+      e.preventDefault(); if (birth.value === 'young') return;
       var f = form.elements, err = document.getElementById('ferr'), btn = document.getElementById('fsubmit'), miss = [];
       function picked(n){ return Array.prototype.map.call(form.querySelectorAll('input[name=' + n + ']:checked'), function(i){ return i.value; }).join(', '); }
       function wish(){ var o = f['other'].checked ? f['otherTime'].value.trim().replace(/[,\s]+/g, ' ') : '', ot = o ? '다른 시간 ' + o : '', a = [slots(), ot].filter(Boolean).join(', ');
         return (a.length > 80 && ot) ? [ot, slots()].join(', ') : a; }
       function slots(){ var g = [], by = {}; Array.prototype.forEach.call(form.querySelectorAll('input[name=times]:checked'), function(i){ var k = i.getAttribute('data-day'); if (!by[k]) { by[k] = []; g.push(k); } by[k].push(i.value); }); return g.map(function(k){ return k + ' ' + by[k].join('·'); }).join(', '); }
-      var d = { name: f['name'].value.trim(), grade: f['grade'].value, phone: f['phone'].value.trim(), exp: picked('exp'), days: picked('days'), times: wish(),
+      var d = { name: f['name'].value.trim(), birth: birth.value, grade: bornAs('data-v'), phone: f['phone'].value.trim(), exp: picked('exp'), days: picked('days'), times: wish(),
                 memo: f['memo'].value.trim(), ref: window.SL_REF || '', refname: window.SL_REF ? '' : f['refname'].value.trim(), website: f['website'].value, confirm: f['confirm'].checked, agree: f['agree'].checked, page: location.pathname + '#sample', src: window.SL_SRC || {} };
-      if (!d.name) miss.push('학생 이름'); if (!d.grade) miss.push('학년');
+      if (!d.name) miss.push('학생 이름'); if (!d.birth) miss.push('태어난 해');
       if (!/^01\d-?\d{3,4}-?\d{4}$/.test(d.phone)) miss.push('보호자 연락처');
       if (!d.exp) miss.push('코딩·로봇 경험'); if (f['other'].checked) { if (!f['otherTime'].value.trim()) miss.push('원하는 다른 시간'); }
       else { if (!d.days) miss.push('가능한 요일'); if (!d.times) miss.push('희망 시간'); }
@@ -925,14 +929,14 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
       fetch(window.FORM_ENDPOINT, { method: 'POST', body: JSON.stringify(d) })
         .then(function(r){ return r.json(); })
         .then(function(res){
-          if (!res || !res.ok) throw new Error('fail');
+          if (!res || !res.ok) throw new Error(res && res.error);
           form.hidden = true; document.getElementById('applyDone').hidden = false; moCheck(document.getElementById('applyDone'));
           if (window.gtag) gtag('event', 'generate_lead', { form_name: 'sample_class' }); if (window.naverLead) naverLead();
           form.reset(); if (window.oaiLead) oaiLead();
         })
-        .catch(function(){
+        .catch(function(x){
           moBusy(btn, false); btn.disabled = false; btn.textContent = '신청하기';
-          err.textContent = '신청을 보내지 못했습니다. 잠시 후 다시 시도하시거나 02-444-1854로 전화 주세요.';
+          err.textContent = x.message === 'young' ? document.getElementById('youngNote').textContent : '신청을 보내지 못했습니다. 잠시 후 다시 시도하시거나 02-444-1854로 전화 주세요.';
         });
     });
   }

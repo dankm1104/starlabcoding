@@ -635,7 +635,8 @@ input,select,textarea,button{font:inherit;color:inherit}
 .pill.busy::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;box-sizing:border-box;border-radius:50%;border:2px solid var(--ink);border-right-color:transparent;opacity:.6;animation:moSpin .7s linear infinite}
 @keyframes moSpin{to{transform:rotate(360deg)}}
 .done h3{font-size:28px;font-weight:600;letter-spacing:-.03em}.done p{color:var(--g5)}
-.done[hidden],.af[hidden]{display:none}
+.done[hidden],.af[hidden],.young-note[hidden],.af.young>:not(.keep){display:none}
+.young-note{background:#FFF4E6;border-radius:10px;padding:14px 16px;font-size:16px;font-weight:600;line-height:1.6;word-break:keep-all;text-wrap:balance}
 .refok{font-size:15px;font-weight:600;color:var(--oi)}
 .formcard .done{border:0;padding:32px 0}
 .aside{background:var(--sand);border-radius:24px;padding:32px;display:flex;flex-direction:column;align-items:flex-start;gap:18px;position:sticky;top:76px}
@@ -831,6 +832,21 @@ if(t){if(a&&!t.a)t.a=a;t.t=now;t.p=location.pathname.slice(0,60);if(!o.f)o.f=t;o
 }catch(e){}
 window.SL_SRC=o})();"""
 
+# 태어난 해 (2026-12-31 원장 "이런게 자꾸 생기면 대책을 내놔야될거아냐"): 7세를 골랐는데 실제로는 더 어린 신청이 이어져, 학년 대신 태어난 해를 고르게 한다.
+# 7세(그해 - 6년생)보다 어리면 안내만 보이고 신청할 수 없다. 기준은 한국 시각으로 셈해 해가 바뀌면 저절로 따라간다(고칠 것 없음).
+# b = 태어난 해, l = 화면에 붙이는 말, v = 시트로 보내는 학년(1~2월은 '예비초1'처럼 새 학년), g = 반을 고르는 학년(3월에 바뀌는 학년도 기준, SLOT_CLASSES와 맞춤)
+BIRTH_JS = r"""window.slBirth=function(now){
+  var t=new Date((now||Date.now())+324e5),y=t.getUTCFullYear(),early=t.getUTCMonth()<2,sy=early?y-1:y,out=[];
+  function g(n){return n<8?'7세':n<14?'초'+(n-7):n<17?'중'+(n-13):'고'+(n-16)}
+  for(var b=y-6;sy-b+1<=16;b--){var a=y-b+1,v=a<8?'7세':(early?'예비':'')+g(a);out.push({b:b,v:v,l:a<8&&!early?'7세·예비초1':v,g:g(sy-b+1)})}
+  return out};
+window.slBirthFill=function(sel){
+  var L=slBirth();
+  function add(v,t,o){var e=document.createElement('option');e.value=v;e.textContent=t;if(o){e.setAttribute('data-g',o.g);e.setAttribute('data-v',o.v)}sel.appendChild(e)}
+  add('young',(L[0].b+1)+'년생 이후 (6세 이하)');
+  L.forEach(function(o){add(o.b,o.b+'년생 ('+o.l+')',o)})};"""
+YOUNG_MSG = '수업편성 및 체험수업은 <span style="white-space:nowrap">7세(예비초1)부터</span> 가능합니다.'   # 원장이 쓴 글 (2026-12-31)
+
 JS = r'''
 (function(){
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, hasIO = 'IntersectionObserver' in window;
@@ -927,8 +943,11 @@ JS = r'''
       var d = this.value.replace(/\D/g, '').slice(0, 11);
       this.value = d.length > 7 ? d.replace(/(\d{3})(\d{3,4})(\d{4})/, '$1-$2-$3') : d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d;
     });
+    var birth = form.elements['birth']; slBirthFill(birth);
+    function bornAs(k){ var o = birth.options[birth.selectedIndex]; return (o && o.getAttribute(k)) || ''; }
     function fitGrade(){   /* 학년에 맞는 반이 있는 시간만 보인다. 반 없는 시간(data-g=all)은 모든 학년 (원장, 2026-11-24) */
-      var g = form.elements['grade'].value;
+      var g = bornAs('data-g'), young = birth.value === 'young';
+      form.classList.toggle('young', young); document.getElementById('youngNote').hidden = !young;   /* 7세보다 어리면 안내만 남긴다 (원장, 2026-12-31) */
       document.getElementById('slotBox').hidden = !g; document.getElementById('slotNeed').hidden = !!g;
       Array.prototype.forEach.call(form.querySelectorAll('input[name=times]'), function(i){
         var ok = !!g && (i.getAttribute('data-g') === 'all' || (' ' + i.getAttribute('data-g') + ' ').indexOf(' ' + g + ' ') >= 0);
@@ -943,7 +962,7 @@ JS = r'''
     fitGrade();
     form.addEventListener('change', function(e){
       var t = e.target;
-      if (t.name === 'grade') { fitGrade(); return; }
+      if (t.name === 'birth') { fitGrade(); return; }
       if (t.name === 'other') {   /* 목록에 없는 시간도 받는다 (원장, 2026-11-24 "저기 있는 시간 이외를 원할수도 있잖아") */
         document.getElementById('otherIn').hidden = !t.checked;
         if (t.checked) form.elements['otherTime'].focus(); else form.elements['otherTime'].value = '';
@@ -958,15 +977,15 @@ JS = r'''
       Array.prototype.forEach.call(form.querySelectorAll('input[name=exp]'), function(i){ if (i !== t && (t.value === '처음이에요' || i.value === '처음이에요')) i.checked = false; });
     });
     form.addEventListener('submit', function(e){
-      e.preventDefault();
+      e.preventDefault(); if (birth.value === 'young') return;
       var f = form.elements, err = document.getElementById('ferr'), btn = document.getElementById('fsubmit'), miss = [];
       function picked(n){ return Array.prototype.map.call(form.querySelectorAll('input[name=' + n + ']:checked'), function(i){ return i.value; }).join(', '); }
       function wish(){ var o = f['other'].checked ? f['otherTime'].value.trim().replace(/[,\s]+/g, ' ') : '', ot = o ? '다른 시간 ' + o : '', a = [slots(), ot].filter(Boolean).join(', ');
         return (a.length > 80 && ot) ? [ot, slots()].join(', ') : a; }
       function slots(){ var g = [], by = {}; Array.prototype.forEach.call(form.querySelectorAll('input[name=times]:checked'), function(i){ var k = i.getAttribute('data-day'); if (!by[k]) { by[k] = []; g.push(k); } by[k].push(i.value); }); return g.map(function(k){ return k + ' ' + by[k].join('·'); }).join(', '); }
-      var d = { name: f['name'].value.trim(), grade: f['grade'].value, phone: f['phone'].value.trim(), exp: picked('exp'), days: picked('days'), times: wish(),
+      var d = { name: f['name'].value.trim(), birth: birth.value, grade: bornAs('data-v'), phone: f['phone'].value.trim(), exp: picked('exp'), days: picked('days'), times: wish(),
                 memo: f['memo'].value.trim(), ref: window.SL_REF || '', refname: window.SL_REF ? '' : f['refname'].value.trim(), website: f['website'].value, confirm: f['confirm'].checked, agree: f['agree'].checked, page: location.pathname + '#sample', src: window.SL_SRC || {} };
-      if (!d.name) miss.push('학생 이름'); if (!d.grade) miss.push('학년');
+      if (!d.name) miss.push('학생 이름'); if (!d.birth) miss.push('태어난 해');
       if (!/^01\d-?\d{3,4}-?\d{4}$/.test(d.phone)) miss.push('보호자 연락처');
       if (!d.exp) miss.push('코딩·로봇 경험'); if (f['other'].checked) { if (!f['otherTime'].value.trim()) miss.push('원하는 다른 시간'); }
       else { if (!d.days) miss.push('가능한 요일'); if (!d.times) miss.push('희망 시간'); }
@@ -976,14 +995,14 @@ JS = r'''
       fetch(window.FORM_ENDPOINT, { method: 'POST', body: JSON.stringify(d) })
         .then(function(r){ return r.json(); })
         .then(function(res){
-          if (!res || !res.ok) throw new Error('fail');
+          if (!res || !res.ok) throw new Error(res && res.error);
           form.hidden = true; document.getElementById('applyDone').hidden = false; moCheck(document.getElementById('applyDone'));
           if (window.gtag) gtag('event', 'generate_lead', { form_name: 'sample_class' }); if (window.naverLead) naverLead();
           form.reset(); if (window.oaiLead) oaiLead();
         })
-        .catch(function(){
+        .catch(function(x){
           moBusy(btn, false); btn.disabled = false; btn.textContent = '신청하기';
-          err.textContent = '신청을 보내지 못했습니다. 잠시 후 다시 시도하시거나 02-444-1854로 전화 주세요.';
+          err.textContent = x.message === 'young' ? document.getElementById('youngNote').textContent : '신청을 보내지 못했습니다. 잠시 후 다시 시도하시거나 02-444-1854로 전화 주세요.';
         });
     });
   }
@@ -1286,15 +1305,16 @@ def slot_rows():
     return '<div class="slots">' + ''.join(out) + '</div>'
 
 def sample():
-    grades = ''.join(f'<option>{g}</option>' for g in ['초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3'])
-    form = f'''<form class="af" id="applyForm" novalidate method="post" onsubmit="return false">
-      <div class="frow2">
+    form = f'''<script>{BIRTH_JS}</script>
+    <form class="af" id="applyForm" novalidate method="post" onsubmit="return false">
+      <div class="frow2 keep">
         <label class="fd"><span class="fl">학생 이름<em>필수</em></span><input type="text" name="name" maxlength="30" autocomplete="off" required></label>
-        <label class="fd"><span class="fl">학년<em>필수</em></span><select name="grade" required><option value="">선택해 주세요</option><option value="7세">7세</option>{grades}</select></label>
+        <label class="fd"><span class="fl">태어난 해<em>필수</em></span><select name="birth" required><option value="">선택해 주세요</option></select></label>
       </div>
+      <p class="young-note keep" id="youngNote" role="status" hidden>{YOUNG_MSG}</p>
       <label class="fd"><span class="fl">보호자 연락처<em>필수</em></span><input type="tel" name="phone" inputmode="numeric" placeholder="010-0000-0000" maxlength="13" required></label>
       <div class="fd"><span class="fl">코딩·로봇 경험<em>필수</em></span>{chk('exp', ['처음이에요', '엔트리·스크래치', '로봇코딩', '파이썬·C언어'])}<p class="hint">해 본 것을 모두 골라 주세요.</p></div>
-      <div class="fd"><span class="fl">가능한 요일과 시간<em>필수</em></span><p class="hint" id="slotNeed">학년을 고르면 그 학년이 들을 수 있는 요일과 시간이 나옵니다.</p><div class="slotbox" id="slotBox" hidden>{chk('days', [d for d, _ in SAMPLE_SLOTS])}{slot_rows()}<div class="other"><label class="t"><input type="checkbox" name="other"><span>다른 시간을 원해요</span></label><div class="otherin" id="otherIn" hidden><input type="text" name="otherTime" maxlength="40" autocomplete="off" placeholder="원하는 요일과 시간 (예: 수요일 오후 4시)"><p class="hint">맞춰 드릴 수 있는지 확인해 연락드립니다.</p></div></div><p class="hint">요일을 고르면 그 요일 수업 시간이 나옵니다.<br>요일과 시간 모두 여러 개를 골라도 됩니다.<br>일요일과 월요일에는 샘플클래스를 하지 않습니다.</p></div></div>
+      <div class="fd"><span class="fl">가능한 요일과 시간<em>필수</em></span><p class="hint" id="slotNeed">태어난 해를 고르면 들을 수 있는 요일과 시간이 나옵니다.</p><div class="slotbox" id="slotBox" hidden>{chk('days', [d for d, _ in SAMPLE_SLOTS])}{slot_rows()}<div class="other"><label class="t"><input type="checkbox" name="other"><span>다른 시간을 원해요</span></label><div class="otherin" id="otherIn" hidden><input type="text" name="otherTime" maxlength="40" autocomplete="off" placeholder="원하는 요일과 시간 (예: 수요일 오후 4시)"><p class="hint">맞춰 드릴 수 있는지 확인해 연락드립니다.</p></div></div><p class="hint">요일을 고르면 그 요일 수업 시간이 나옵니다.<br>요일과 시간 모두 여러 개를 골라도 됩니다.<br>일요일과 월요일에는 샘플클래스를 하지 않습니다.</p></div></div>
       <div class="fd"><span class="fl">소개해 주신 분</span><p class="refok" id="refOk" hidden>✓ 소개 링크로 접속하셨습니다</p><div id="refIn"><input type="text" name="refname" maxlength="40" autocomplete="off" placeholder="예: 홍길동 학생 학부모"><p class="hint" style="margin-top:10px">학원을 소개받아 오셨다면 적어 주세요.</p></div></div>
       <label class="fd"><span class="fl">남기실 말씀</span><textarea name="memo" maxlength="500" placeholder="궁금한 점이나 미리 알려 주실 내용을 적어 주세요."></textarea></label>
       <div class="agree">
@@ -1303,7 +1323,7 @@ def sample():
         <label class="ck"><input type="checkbox" name="confirm"><span>위 내용을 확인했습니다 <em>필수</em></span></label>
       </div>
       <div class="agree">
-        <dl><dt>수집 항목</dt><dd>학생 이름, 학년, 보호자 연락처, 코딩·로봇 경험, 가능한 요일과 시간대, 소개해 주신 분, 남기신 말씀</dd>
+        <dl><dt>수집 항목</dt><dd>학생 이름, 태어난 해, 보호자 연락처, 코딩·로봇 경험, 가능한 요일과 시간대, 소개해 주신 분, 남기신 말씀</dd>
         <dt>이용 목적</dt><dd>샘플클래스 일정 안내, 상담과 상담 이력 관리</dd>
         <dt>보유 기간</dt><dd>상담 이력으로 보관하며, 삭제를 요청하시면 바로 파기합니다</dd></dl>
         <p class="hint">동의하지 않으셔도 됩니다. 이 경우 온라인 신청은 어렵고, 전화(02-444-1854)로 신청하실 수 있습니다.</p>
@@ -1315,7 +1335,7 @@ def sample():
     </form>
     <div class="done" id="applyDone" hidden><span class="dk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg></span><h3>신청이 접수되었습니다</h3><p>확인 후 남겨 주신 번호로 전화드려 수업 시간을 안내해 드립니다.<br>급하시면 02-444-1854로 전화 주세요.</p>{go('첫 페이지로', '#home')}</div>'''
     aside = '''<aside class="aside"><h3>샘플클래스 안내</h3>
-      <dl class="ad"><dt>대상</dt><dd>유치부 · 초등학생 · 중학생<small>코딩 경험이 없어도 됩니다</small></dd><dt>시간</dt><dd>90분<small>유치부는 60분</small></dd>
+      <dl class="ad"><dt>대상</dt><dd>7세(예비초1) ~ 중학생<small>코딩 경험이 없어도 됩니다</small></dd><dt>시간</dt><dd>90분<small>유치부는 60분</small></dd>
       <dt>참가비</dt><dd>30,000원<small>정규과정 등록 시 수강료에서 전액 차감</small></dd></dl>
       <dl class="ad hrs"><dt>화~금</dt><dd>13:00 ~ 20:30</dd><dt>토</dt><dd>10:00 ~ 17:00</dd><dt>일·월</dt><dd>샘플클래스 없음</dd></dl>
       <p>전화로 신청하셔도 됩니다.</p><a class="pill ghost" href="tel:024441854">전화 02-444-1854</a></aside>'''
