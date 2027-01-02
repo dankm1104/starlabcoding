@@ -408,15 +408,14 @@ section{padding-block:100px}
 /* 이어서 보기 + 주황 신청 띠 (모든 페이지 끝) */
 .next{padding-block:40px 100px}
 .nxs{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:1144px;margin-inline:auto}
-.nx{background:var(--sand);border-radius:24px;padding:32px;min-height:220px;display:flex;flex-direction:column;gap:12px;transition:background .25s}
+.nx{background:var(--sand);border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:12px;transition:background .25s}
 .nx:hover{background:var(--tint)}
 .nx b{font-size:28px;font-weight:500;letter-spacing:-.03em;line-height:1.15}
-.nx-b{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;color:var(--g5)}
+.nx-b{margin-top:auto;display:flex;justify-content:flex-end}
 .nx-b i{flex:none;width:44px;height:44px;border-radius:50%;background:var(--o);color:var(--ink);font-style:normal;font-size:18px;display:grid;place-items:center;transition:transform .3s var(--easeOut)}
 .nx:hover .nx-b i{transform:translateX(4px)}
 .band{background:var(--o);padding-block:104px}
 .band .head{margin-bottom:0}
-.band .eye{color:var(--ink);opacity:.75}
 .band .sub{color:var(--ink)}
 .facts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0}
 .facts div{display:flex;gap:8px;align-items:baseline;background:rgba(255,255,255,.35);border-radius:36px;padding:8px 16px;font-size:14px}
@@ -669,7 +668,7 @@ input,select,textarea,button{font:inherit;color:inherit}
   .apply{grid-template-columns:1fr}.formcard{padding:22px}.frow2{grid-template-columns:1fr}.aside{position:static}.stage-h{font-size:24px}
   .story .m{height:340px}
   .partner,.visit{grid-template-columns:1fr}.partner>.ph{min-height:260px}.visit>.ph{min-height:240px}.mapbox{min-height:320px}
-  .nxs{grid-template-columns:1fr}.nx{min-height:180px;padding:24px}.nx b{font-size:24px}
+  .nxs{grid-template-columns:1fr}.nx{padding:24px}.nx b{font-size:24px}
   .band{padding-block:72px}
   .mission{display:flex;flex-direction:column;min-height:0;overflow:visible}.mission>.ph{min-height:240px}.mission .txt{margin:16px 0 0;padding:24px;background:var(--sand);font-size:18px}
   .posts{grid-template-columns:1fr}.posts a{flex-direction:column;align-items:stretch;gap:16px;padding:16px 16px 24px}.posts .th{order:-1;width:100%;max-width:100%}.posts .tx{padding-inline:8px}.info{padding:24px}
@@ -771,7 +770,7 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
       <li><a href="after-school-robot-next.html"><span class="tx"><span class="meta"><time datetime="2026-11-18">2026.11.18</time><span>학부모 질문</span></span><b>학교 방과후 로봇을 했다면 어디서부터 시작하나요?</b><span class="sum">학교 방과후에서 로봇 수업을 들은 학생이 학원에 오면 어디서부터 시작하는지 정리했습니다. 방과후 경험이 어떻게 쓰이고 무엇이 달라지는지도 함께 적었습니다.</span></span><span class="th" style="background-image:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAtAEgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDcM4qKS4qtk0N0qrEuQ8S/PWlbNuWsXPzVo2chApNAmXpE3LWDqtpwTW01yFHJrE1i9Gw4NIoxEcQSVejvwVxmufuLgmQ80sU59aYG7I4loqnay7qKtSIcTo5FxUXLcVpSQZFRpbgHpUJlNFaK2LHJq/Hb7Vp6KFFPMiqOTQBm3yuoOK52/DsDnNdRczxsMEise9MRB6VLZSORnUqxpsRJbFXr1VLHFQWqDzBTQM1LCFiBRWjYqoQUUrgdODmgrUUZJqbtQhEEj7ATWLqGp+XkA1pagxEZxXGalIxkPNUhE0uqszHmq01+zDrVBmNRsTTsO5M8xc81Lbt84qmDzVm3PzCnYR02nklBRS6VyooqGM//2Q==)"><img src="../img/d/post-after-school-robot-next.jpg" alt="학교 방과후 로봇을 했다면 어디서부터 시작하나요?" loading="lazy" decoding="async"></span></a></li>
       <li><a href="grade3-robot-coding.html"><span class="tx"><span class="meta"><time datetime="2026-11-04">2026.11.04</time><span>학부모 질문</span></span><b>초등 3학년 로봇코딩은 무엇이 달라지나요?</b><span class="sum">초등 3학년은 저학년 과정을 마치고 고학년 과정으로 넘어가는 첫해입니다. 이때 수업에서 바뀌는 네 가지를 정리했습니다.</span></span><span class="th" style="background-image:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABIMDRANCxIQDhAUExIVGywdGxgYGzYnKSAsQDlEQz85Pj1HUGZXR0thTT0+WXlaYWltcnNyRVV9hnxvhWZwcm7/2wBDARMUFBsXGzQdHTRuST5Jbm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm7/wAARCAAtAEgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDWM49aUNurGE7Bua0rWZWXk1IyVmKjNQtdbTippmBXis90Jam9ASuWDdZqKSXeMVA/y0wPmkncbViNrPzJM1rWcXlKKopLtPNW0uhipldjSL6tiiqLXVFJRdhNlK5gKDIFUheGJsZrobqJWQ1y2pJskOKqLuDNq0ufOABNXlgBGa5OyvTEwya2V1ZRH1rSxFye8iCg1QiceZgmoLvVN+QDVFLpi+aVh3OiEKuMimmErVWyuWYAGtJRvFQzSJRlJWir5si/aiqRLtchudQG04Nc9fz+Yxp8sjEdaz5mOaSRKehEzkHilE7etRMaQVoImDFutWrZNzCqaVfs/vChiNe2jEa5q/a3KbgM1nuxEPFUYJ3Fx171klqbN6Hbw7WUEUVW01y0QzRVmZ//2Q==)"><img src="../img/d/post-grade3-robot-coding.jpg" alt="초등 3학년 로봇코딩은 무엇이 달라지나요?" loading="lazy" decoding="async"></span></a></li>
     </ul></div></section>
-<section class="band"><div class="cols"><div class="head appear"><p class="eye">샘플클래스</p><h2 class="h2">처음이라면<br>샘플클래스로 먼저&nbsp;경험해&nbsp;보세요</h2><p class="sub">정규수업과 같은 교구와 방식으로<br>작품 하나를 직접 완성해 봅니다.</p><div class="btns"><a class="pill white" href="../#sample">샘플클래스 신청</a><a class="pill line" href="tel:024441854">전화 02-444-1854</a></div></div></div></section>
+<section class="band"><div class="cols"><div class="head appear"><h2 class="h2">처음이라면<br>샘플클래스로 먼저&nbsp;경험해&nbsp;보세요</h2><p class="sub">정규수업과 같은 교구와 방식으로<br>작품 하나를 직접 완성해 봅니다.</p><div class="btns"><a class="pill white" href="../#sample">샘플클래스 신청</a><a class="pill line" href="tel:024441854">전화 02-444-1854</a></div></div></div></section>
 </main>
 <footer><div class="cols">
   <div class="col"><img src="../img/logo.png" alt="스타랩코딩학원"><p>스타랩코딩학원 광진점</p><p style="color:var(--g5)">서울특별시 광진구 광나루로 602 대한빌딩 2층 201호</p><p style="color:var(--g5)">학원등록번호 제2310호 · 서울특별시광진교육지원청</p></div>

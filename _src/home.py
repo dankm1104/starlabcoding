@@ -191,25 +191,26 @@ def h1w(s):
         out.append(f'<span class="w" style="--k:{k}">{t}</span>'); k += 1
     return '<h1 class="h1">' + ' '.join(out) + '</h1>'
 def phero(eye, title, sub='', b=''):
+    e = f'<p class="eye">{eye}</p>' if eye else ''
     s = f'<p class="sub">{sub}</p>' if sub else ''
-    return f'<div class="head"><p class="eye">{eye}</p>{h1w(title)}{s}{b}</div>'
+    return f'<div class="head">{e}{h1w(title)}{s}{b}</div>'
 
 PAGES = {  # 이어서 보기 카드에 쓰는 페이지 소개
-    'curriculum': ('커리큘럼', '유치부터 대입까지 끊김 없는 로드맵', '유치부부터 고등부까지 단계별 과정과 선택 과정'),
-    'method': ('수업 방식', '설명을 듣고 따라 만드는 수업이 아닙니다', '도입부터 평가까지 다섯 단계로 진행하는 수업'),
-    'record': ('대회·실적', '실적으로 증명합니다', '출전 대회와 대회별 수상·진출 기록'),
-    'stories': ('학원 소식', '상담에서 자주 받는 질문과 수업 이야기', '학원 블로그 글 모음'),
+    'curriculum': ('커리큘럼', '유치부터 대입까지 끊김 없는 로드맵'),
+    'method': ('수업 방식', '설명을 듣고 따라 만드는 수업이 아닙니다'),
+    'record': ('대회·실적', '실적으로 증명합니다'),
+    'stories': ('학원 소식', '상담에서 자주 받는 질문과 수업 이야기'),
 }
 def nexts(a, b):
     cards = ''
     for k in (a, b):
-        eye, title, desc = PAGES[k]
+        eye, title = PAGES[k]
         cards += (f'<a class="nx appear" href="#{k}"><span class="eye">{eye}</span><b>{title}</b>'
-                  f'<span class="nx-b"><span>{desc}</span><i aria-hidden="true">→</i></span></a>')
+                  f'<span class="nx-b"><i aria-hidden="true">→</i></span></a>')
     return f'<section class="next"><div class="cols"><p class="lbl appear">이어서 보기</p><div class="nxs">{cards}</div></div></section>'
 
 def band():
-    return (f'<section class="band"><div class="cols"><div class="head appear"><p class="eye">샘플클래스</p>'
+    return (f'<section class="band"><div class="cols"><div class="head appear">'
             f'<h2 class="h2">처음이라면<br>샘플클래스로 먼저&nbsp;경험해&nbsp;보세요</h2>'
             f'<p class="sub">정규수업과 같은 교구와 방식으로<br>작품 하나를 직접 완성해 봅니다.</p>'
             f'{btns(pill("샘플클래스 신청", "#sample", "white"), pill("전화 02-444-1854", "tel:024441854", "line"))}</div></div></section>')
@@ -464,15 +465,14 @@ section{padding-block:100px}
 /* 이어서 보기 + 주황 신청 띠 (모든 페이지 끝) */
 .next{padding-block:40px 100px}
 .nxs{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:1144px;margin-inline:auto}
-.nx{background:var(--sand);border-radius:24px;padding:32px;min-height:220px;display:flex;flex-direction:column;gap:12px;transition:background .25s}
+.nx{background:var(--sand);border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:12px;transition:background .25s}
 .nx:hover{background:var(--tint)}
 .nx b{font-size:28px;font-weight:500;letter-spacing:-.03em;line-height:1.15}
-.nx-b{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;color:var(--g5)}
+.nx-b{margin-top:auto;display:flex;justify-content:flex-end}
 .nx-b i{flex:none;width:44px;height:44px;border-radius:50%;background:var(--o);color:var(--ink);font-style:normal;font-size:18px;display:grid;place-items:center;transition:transform .3s var(--easeOut)}
 .nx:hover .nx-b i{transform:translateX(4px)}
 .band{background:var(--o);padding-block:104px}
 .band .head{margin-bottom:0}
-.band .eye{color:var(--ink);opacity:.75}
 .band .sub{color:var(--ink)}
 .facts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0}
 .facts div{display:flex;gap:8px;align-items:baseline;background:rgba(255,255,255,.35);border-radius:36px;padding:8px 16px;font-size:14px}
@@ -725,7 +725,7 @@ input,select,textarea,button{font:inherit;color:inherit}
   .apply{grid-template-columns:1fr}.formcard{padding:22px}.frow2{grid-template-columns:1fr}.aside{position:static}.stage-h{font-size:24px}
   .story .m{height:340px}
   .partner,.visit{grid-template-columns:1fr}.partner>.ph{min-height:260px}.visit>.ph{min-height:240px}.mapbox{min-height:320px}
-  .nxs{grid-template-columns:1fr}.nx{min-height:180px;padding:24px}.nx b{font-size:24px}
+  .nxs{grid-template-columns:1fr}.nx{padding:24px}.nx b{font-size:24px}
   .band{padding-block:72px}
   .mission{display:flex;flex-direction:column;min-height:0;overflow:visible}.mission>.ph{min-height:240px}.mission .txt{margin:16px 0 0;padding:24px;background:var(--sand);font-size:18px}
   .posts{grid-template-columns:1fr}.posts a{flex-direction:column;align-items:stretch;gap:16px;padding:16px 16px 24px}.posts .th{order:-1;width:100%;max-width:100%}.posts .tx{padding-inline:8px}.info{padding:24px}
@@ -1120,8 +1120,9 @@ def home():
 {band()}
 </div>'''
 
-def course_row(k, flip):
+def course_row(k, flip, label):
     name, who, desc, items = COURSES[k]
+    rng = '' if who == label else f'<span class="range">{who}</span>'   # 단계 제목(유치부)과 같은 말이면 딱지를 안 붙인다
     kind, a, b = MEDIA[k]
     if kind == 'ui' and a in SHOT:
         media = f'<img class="shot" src="{SHOT[a]}" alt="{SHOT_ALT[a]}" style="object-position:left top">'
@@ -1133,9 +1134,9 @@ def course_row(k, flip):
         media = f'<img src="{GEN[a]}" alt="{b}">'
     else:
         media = ph(b)
-    lis = ''.join(f'<li><b>{t}</b><span>{d}</span></li>' for t, d in items)
+    lis = ''.join(f'<li><b>{t}</b>' + (f'<span>{d}</span>' if d else '') + '</li>' for t, d in items)
     return (f'<article class="course{" flip" if flip else ""}" id="c-{SLUG[k]}">'
-            f'<div class="ct appear"><span class="range">{who}</span><h3>{name}</h3><p class="desc">{desc}</p><ul>{lis}</ul>'
+            f'<div class="ct appear">{rng}<h3>{name}</h3><p class="desc">{desc}</p><ul>{lis}</ul>'
             f'<div class="acts">{SAMPLE}</div></div><div class="cm appear">{media}</div></article>')
 
 def curriculum():
@@ -1145,7 +1146,7 @@ def curriculum():
     for sid, label, mains, _ in STAGES:
         rows = ''
         for c in mains:
-            rows += course_row(c, n % 2 == 1); n += 1
+            rows += course_row(c, n % 2 == 1, label); n += 1
         groups += f'<div class="stage" id="s-{sid}"><h2 class="stage-h appear"><i></i>{label}</h2>{rows}</div>'
     opts = ''
     for k, (a, w, d) in enumerate(OPTS):
@@ -1250,7 +1251,7 @@ def stories():
     return f'''
 <div class="view" data-view="stories" data-title="학원 소식 · 스타랩코딩학원 광진점">
 <section class="phero"><div class="cols">
-  {phero('학원 소식', '학원 소식', '상담에서 자주 받는 질문과 수업 이야기를 정리합니다.')}
+  {phero('', '학원 소식', '상담에서 자주 받는 질문과 수업 이야기를 정리합니다.')}
 </div></section>
 <section style="padding-top:24px"><div class="cols">
   <div class="appear">{POSTS}</div>
@@ -1314,8 +1315,8 @@ def sample():
       <p class="young-note keep" id="youngNote" role="status" hidden>{YOUNG_MSG}</p>
       <label class="fd"><span class="fl">보호자 연락처<em>필수</em></span><input type="tel" name="phone" inputmode="numeric" placeholder="010-0000-0000" maxlength="13" required></label>
       <div class="fd"><span class="fl">코딩·로봇 경험<em>필수</em></span>{chk('exp', ['처음이에요', '엔트리·스크래치', '로봇코딩', '파이썬·C언어'])}<p class="hint">해 본 것을 모두 골라 주세요.</p></div>
-      <div class="fd"><span class="fl">가능한 요일과 시간<em>필수</em></span><p class="hint" id="slotNeed">태어난 해를 고르면 들을 수 있는 요일과 시간이 나옵니다.</p><div class="slotbox" id="slotBox" hidden>{chk('days', [d for d, _ in SAMPLE_SLOTS])}{slot_rows()}<div class="other"><label class="t"><input type="checkbox" name="other"><span>다른 시간을 원해요</span></label><div class="otherin" id="otherIn" hidden><input type="text" name="otherTime" maxlength="40" autocomplete="off" placeholder="원하는 요일과 시간 (예: 수요일 오후 4시)"><p class="hint">맞춰 드릴 수 있는지 확인해 연락드립니다.</p></div></div><p class="hint">요일을 고르면 그 요일 수업 시간이 나옵니다.<br>요일과 시간 모두 여러 개를 골라도 됩니다.<br>일요일과 월요일에는 샘플클래스를 하지 않습니다.</p></div></div>
-      <div class="fd"><span class="fl">소개해 주신 분</span><p class="refok" id="refOk" hidden>✓ 소개 링크로 접속하셨습니다</p><div id="refIn"><input type="text" name="refname" maxlength="40" autocomplete="off" placeholder="예: 홍길동 학생 학부모"><p class="hint" style="margin-top:10px">학원을 소개받아 오셨다면 적어 주세요.</p></div></div>
+      <div class="fd"><span class="fl">가능한 요일과 시간<em>필수</em></span><p class="hint" id="slotNeed">태어난 해를 고르면 들을 수 있는 요일과 시간이 나옵니다.</p><div class="slotbox" id="slotBox" hidden>{chk('days', [d for d, _ in SAMPLE_SLOTS])}{slot_rows()}<div class="other"><label class="t"><input type="checkbox" name="other"><span>다른 시간을 원해요</span></label><div class="otherin" id="otherIn" hidden><input type="text" name="otherTime" maxlength="40" autocomplete="off" placeholder="원하는 요일과 시간 (예: 수요일 오후 4시)"><p class="hint">맞춰 드릴 수 있는지 확인해 연락드립니다.</p></div></div><p class="hint">요일과 시간 모두 여러 개를 골라도 됩니다.</p></div></div>
+      <div class="fd"><span class="fl">소개해 주신 분</span><p class="refok" id="refOk" hidden>✓ 소개 링크로 접속하셨습니다</p><div id="refIn"><input type="text" name="refname" maxlength="40" autocomplete="off" placeholder="예: 홍길동 학생 학부모"></div></div>
       <label class="fd"><span class="fl">남기실 말씀</span><textarea name="memo" maxlength="500" placeholder="궁금한 점이나 미리 알려 주실 내용을 적어 주세요."></textarea></label>
       <div class="agree">
         <ul><li>샘플클래스는 초등·중등 90분, 유치부 60분이며, 참가비는 30,000원입니다. 정규과정에 등록하시면 수강료에서 전액 차감합니다.</li>
@@ -1338,11 +1339,11 @@ def sample():
       <dl class="ad"><dt>대상</dt><dd>7세(예비초1) ~ 중학생<small>코딩 경험이 없어도 됩니다</small></dd><dt>시간</dt><dd>90분<small>유치부는 60분</small></dd>
       <dt>참가비</dt><dd>30,000원<small>정규과정 등록 시 수강료에서 전액 차감</small></dd></dl>
       <dl class="ad hrs"><dt>화~금</dt><dd>13:00 ~ 20:30</dd><dt>토</dt><dd>10:00 ~ 17:00</dd><dt>일·월</dt><dd>샘플클래스 없음</dd></dl>
-      <p>전화로 신청하셔도 됩니다.</p><a class="pill ghost" href="tel:024441854">전화 02-444-1854</a></aside>'''
+      <a class="pill ghost" href="tel:024441854">전화 02-444-1854</a></aside>'''
     return f'''
 <div class="view" data-view="sample" data-title="샘플클래스 신청 · 스타랩코딩학원 광진점">
 <section class="phero"><div class="cols">
-  {phero('샘플클래스', '처음이라면<br>샘플클래스로 먼저&nbsp;경험해&nbsp;보세요', '신청을 남겨 주시면 확인 후 전화로 수업 시간을 안내해 드립니다.')}
+  {phero('샘플클래스', '처음이라면<br>샘플클래스로 먼저&nbsp;경험해&nbsp;보세요')}
 </div></section>
 <section style="padding-top:0"><div class="cols"><div class="apply appear"><div class="formcard">{form}</div>{aside}</div></div></section>
 <section id="faq" style="padding-top:40px;scroll-margin-top:56px"><div class="cols">
@@ -1459,7 +1460,7 @@ def article_page(HEAD, ENDPOINT, p, others):
 def list_page(HEAD, ENDPOINT, items):
     """학원 소식 전체 목록 (posts/index.html)"""
     main = f'''<section class="phero"><div class="cols">
-  {phero('학원 소식', '학원 소식', '상담에서 자주 받는 질문과 수업 이야기를 정리합니다.<br>사진이 담긴 원문은 스타랩 광진 블로그에 있습니다.')}
+  {phero('', '학원 소식', '상담에서 자주 받는 질문과 수업 이야기를 정리합니다.<br>사진이 담긴 원문은 스타랩 광진 블로그에 있습니다.')}
 </div></section>
 <section style="padding-top:24px"><div class="cols">{posts_list(items, "", "../")}</div></section>
 {band()}'''
