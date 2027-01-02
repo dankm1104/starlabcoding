@@ -550,7 +550,7 @@ input,select,textarea,button{font:inherit;color:inherit}
 .tg{display:flex;flex-wrap:wrap;gap:8px}
 .t[hidden],.slotbox[hidden]{display:none}
 .slotbox{display:flex;flex-direction:column;gap:10px}
-.otherin[hidden],.timebox[hidden]{display:none}.timebox{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}.timebox b{display:block;font-size:15px;font-weight:600;margin:0 0 10px}
+.fd[hidden],.otherin[hidden],.timebox[hidden]{display:none}.timebox{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}.timebox b{display:block;font-size:15px;font-weight:600;margin:0 0 10px}
 .cal{width:100%;table-layout:fixed;border-collapse:collapse}.cal caption{text-align:left;font-size:17px;font-weight:600;padding:0 0 8px}.cal th{font-size:13px;font-weight:500;color:var(--g5);padding:4px 0}.cal td{padding:2px;text-align:center}
 .dy{display:block;position:relative;cursor:pointer}.dy input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.dy input+span,.dy.no{display:flex;flex-direction:column;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:16px;font-variant-numeric:tabular-nums}
 .dy input+span{background:#fff;border:1px solid var(--line);font-weight:600}.dy.no{color:#b9b6b1;cursor:default}.dy.td{color:var(--g5)}.dy.td i{font-style:normal;font-size:11px;line-height:1.1}.dy input:checked+span{background:var(--o);border-color:var(--o)}.dy input:focus-visible+span{outline:2px solid var(--oi);outline-offset:2px}
@@ -587,7 +587,6 @@ input,select,textarea,button{font:inherit;color:inherit}
 .aside h3{font-size:20px;font-weight:600}
 .ad{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 18px;width:100%}
 .ad dt{color:var(--g5)}.ad dd{margin:0;font-weight:500}.ad dd small{display:block;font-weight:400;color:var(--g5);font-size:13px}
-.ad.hrs{padding-top:18px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 .aside p{color:var(--g5);font-size:14px}
 
 /* 수업 방식: 사진 + 다섯 단계 나란히 */
@@ -892,7 +891,7 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
     function fitGrade(){
       var g = bornAs('data-g'), young = birth.value === 'young';
       form.classList.toggle('young', young); document.getElementById('youngNote').hidden = !young;   /* 7세보다 어리면 안내만 남긴다 (원장, 2026-12-31) */
-      document.getElementById('slotBox').hidden = !g; document.getElementById('slotNeed').hidden = !!g;
+      document.getElementById('dateFd').hidden = !g;
       dates.draw();
     }
     var dates = slDatePick(form, function(){ return bornAs('data-g'); });
@@ -913,7 +912,7 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
                 memo: f['memo'].value.trim(), ref: window.SL_REF || '', refname: window.SL_REF ? '' : f['refname'].value.trim(), website: f['website'].value, confirm: f['confirm'].checked, agree: f['agree'].checked, page: location.pathname + '#sample', src: window.SL_SRC || {} };
       if (!d.name) miss.push('학생 이름'); if (!d.birth) miss.push('태어난 해');
       if (!/^01\d-?\d{3,4}-?\d{4}$/.test(d.phone)) miss.push('보호자 연락처');
-      if (!d.exp) miss.push('코딩·로봇 경험'); if (when.miss) miss.push(when.miss);
+      if (!d.exp) miss.push('코딩·로봇 경험'); if (d.birth && when.miss) miss.push(when.miss);
       if (!d.confirm) miss.push('안내 확인'); if (!d.agree) miss.push('개인정보 동의');
       if (miss.length) { err.textContent = '아래 항목을 확인해 주세요: ' + miss.join(', '); moShake(err); return; }
       err.textContent = ''; moBusy(btn, true); btn.disabled = true; btn.textContent = '보내는 중…';

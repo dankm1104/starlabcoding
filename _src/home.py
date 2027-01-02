@@ -640,7 +640,6 @@ input,select,textarea,button{font:inherit;color:inherit}
 .aside h3{font-size:20px;font-weight:600}
 .ad{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 18px;width:100%}
 .ad dt{color:var(--g5)}.ad dd{margin:0;font-weight:500}.ad dd small{display:block;font-weight:400;color:var(--g5);font-size:13px}
-.ad.hrs{padding-top:18px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 .aside p{color:var(--g5);font-size:14px}
 
 /* 수업 방식: 사진 + 다섯 단계 나란히 */
@@ -831,17 +830,17 @@ window.SL_SRC=o})();"""
 
 # 태어난 해 (2026-12-31 원장 "이런게 자꾸 생기면 대책을 내놔야될거아냐"): 7세를 골랐는데 실제로는 더 어린 신청이 이어져, 학년 대신 태어난 해를 고르게 한다.
 # 7세(그해 - 6년생)보다 어리면 안내만 보이고 신청할 수 없다. 기준은 한국 시각으로 셈해 해가 바뀌면 저절로 따라간다(고칠 것 없음).
-# b = 태어난 해, l = 화면에 붙이는 말, v = 시트로 보내는 학년(1~2월은 '예비초1'처럼 새 학년), g = 반을 고르는 학년(3월에 바뀌는 학년도 기준, SLOT_CLASSES와 맞춤)
+# 목록에는 '2021년생'처럼 태어난 해만 적는다 (2027-01-02 원장 "몇 년생만인지만 넣어놔"). b = 태어난 해, v = 시트로 보내는 학년(1~2월은 '예비초1'처럼 새 학년), g = 반을 고르는 학년(3월에 바뀌는 학년도 기준, SLOT_CLASSES와 맞춤)
 BIRTH_JS = r"""window.slBirth=function(now){
   var t=new Date((now||Date.now())+324e5),y=t.getUTCFullYear(),early=t.getUTCMonth()<2,sy=early?y-1:y,out=[];
   function g(n){return n<8?'7세':n<14?'초'+(n-7):n<17?'중'+(n-13):'고'+(n-16)}
-  for(var b=y-6;sy-b+1<=16;b--){var a=y-b+1,v=a<8?'7세':(early?'예비':'')+g(a);out.push({b:b,v:v,l:a<8&&!early?'7세·예비초1':v,g:g(sy-b+1)})}
+  for(var b=y-6;sy-b+1<=16;b--){var a=y-b+1,v=a<8?'7세':(early?'예비':'')+g(a);out.push({b:b,v:v,g:g(sy-b+1)})}
   return out};
 window.slBirthFill=function(sel){
   var L=slBirth();
   function add(v,t,o){var e=document.createElement('option');e.value=v;e.textContent=t;if(o){e.setAttribute('data-g',o.g);e.setAttribute('data-v',o.v)}sel.appendChild(e)}
-  add('young',(L[0].b+1)+'년생 이후 (6세 이하)');
-  L.forEach(function(o){add(o.b,o.b+'년생 ('+o.l+')',o)})};"""
+  add('young',(L[0].b+1)+'년생 이후');
+  L.forEach(function(o){add(o.b,o.b+'년생',o)})};"""
 YOUNG_MSG = '수업편성 및 체험수업은 <span style="white-space:nowrap">7세(예비초1)부터</span> 가능합니다.'   # 원장이 쓴 글 (2026-12-31)
 
 JS = r'''
@@ -945,7 +944,7 @@ JS = r'''
     function fitGrade(){
       var g = bornAs('data-g'), young = birth.value === 'young';
       form.classList.toggle('young', young); document.getElementById('youngNote').hidden = !young;   /* 7세보다 어리면 안내만 남긴다 (원장, 2026-12-31) */
-      document.getElementById('slotBox').hidden = !g; document.getElementById('slotNeed').hidden = !!g;
+      document.getElementById('dateFd').hidden = !g;
       dates.draw();
     }
     var dates = slDatePick(form, function(){ return bornAs('data-g'); });
@@ -966,7 +965,7 @@ JS = r'''
                 memo: f['memo'].value.trim(), ref: window.SL_REF || '', refname: window.SL_REF ? '' : f['refname'].value.trim(), website: f['website'].value, confirm: f['confirm'].checked, agree: f['agree'].checked, page: location.pathname + '#sample', src: window.SL_SRC || {} };
       if (!d.name) miss.push('학생 이름'); if (!d.birth) miss.push('태어난 해');
       if (!/^01\d-?\d{3,4}-?\d{4}$/.test(d.phone)) miss.push('보호자 연락처');
-      if (!d.exp) miss.push('코딩·로봇 경험'); if (when.miss) miss.push(when.miss);
+      if (!d.exp) miss.push('코딩·로봇 경험'); if (d.birth && when.miss) miss.push(when.miss);
       if (!d.confirm) miss.push('안내 확인'); if (!d.agree) miss.push('개인정보 동의');
       if (miss.length) { err.textContent = '아래 항목을 확인해 주세요: ' + miss.join(', '); moShake(err); return; }
       err.textContent = ''; moBusy(btn, true); btn.disabled = true; btn.textContent = '보내는 중…';
@@ -1290,12 +1289,12 @@ def slot_grades(d, t):
     if (d, t) not in NEAR_NO: ok |= {g for g in NEAR if any(c in NEAR[g] for c in cs)}
     return [g for g in GRADES if g in ok]
 
-# 체험 희망 날짜 (2027-01-02 원장 "이번 주랑 다음 주까지는 보여줘야지", "그냥 달력처럼 나오게 하는 거 없어?"): 달력에서 날짜를 고르면 그날 시간이 나온다.
+# 체험 희망 날짜 (2027-01-02 원장 "이번 주랑 다음 주까지는 보여줘야지", "그냥 달력처럼 나오게 하는 거 없어?"): 태어난 해를 고르면 달력이, 날짜를 고르면 그날 시간이 나온다.
 # 고른 것은 희망 날짜이고 전화로 확인한 뒤 확정한다. 신청서 두 곳(첫 페이지·sample.html, start.html)이 아래 칸(DATE_FIELD)·모양(DATE_CSS)·동작(DATE_JS)을 같이 쓴다.
 # 기준은 한국 시각. 오늘과 지난 날·쉬는 날·학년에 맞는 반이 없는 날은 고를 수 없고, 토요일에는 이번 주에 남은 날이 없어 그다음 두 주를 보여 준다.
 # 시트로는 wish 한 줄을 보낸다: '1월 9일(토) 오전 11:30' · '1월 9일(토) 다른 시간 오후 4시' · '날짜 미정 (다음 달 토요일)'
-DATE_FIELD = """<div class="fd"><span class="fl">체험 희망 날짜<em>필수</em></span><p class="hint" id="slotNeed">태어난 해를 고르면 가능한 날짜가 나옵니다.</p><div class="slotbox" id="slotBox" role="group" aria-label="체험 희망 날짜" hidden><div id="dates"></div><div class="tg"><label class="t"><input type="radio" name="date" value="미정"><span>날짜 미정</span></label></div><div class="timebox" id="timeBox" hidden></div><div class="otherin" id="otherIn" hidden><input type="text" name="otherTime" maxlength="40" autocomplete="off"></div></div></div>"""
-DATE_CSS = """.otherin[hidden],.timebox[hidden]{display:none}.timebox{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}.timebox b{display:block;font-size:15px;font-weight:600;margin:0 0 10px}
+DATE_FIELD = """<div class="fd" id="dateFd" hidden><span class="fl">체험 희망 날짜<em>필수</em></span><div class="slotbox" id="slotBox" role="group" aria-label="체험 희망 날짜"><div id="dates"></div><div class="tg"><label class="t"><input type="radio" name="date" value="미정"><span>날짜 미정</span></label></div><div class="timebox" id="timeBox" hidden></div><div class="otherin" id="otherIn" hidden><input type="text" name="otherTime" maxlength="40" autocomplete="off"></div></div></div>"""
+DATE_CSS = """.fd[hidden],.otherin[hidden],.timebox[hidden]{display:none}.timebox{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}.timebox b{display:block;font-size:15px;font-weight:600;margin:0 0 10px}
 .cal{width:100%;table-layout:fixed;border-collapse:collapse}.cal caption{text-align:left;font-size:17px;font-weight:600;padding:0 0 8px}.cal th{font-size:13px;font-weight:500;color:var(--g5);padding:4px 0}.cal td{padding:2px;text-align:center}
 .dy{display:block;position:relative;cursor:pointer}.dy input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.dy input+span,.dy.no{display:flex;flex-direction:column;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:16px;font-variant-numeric:tabular-nums}
 .dy input+span{background:#fff;border:1px solid var(--line);font-weight:600}.dy.no{color:#b9b6b1;cursor:default}.dy.td{color:var(--g5)}.dy.td i{font-style:normal;font-size:11px;line-height:1.1}.dy input:checked+span{background:var(--o);border-color:var(--o)}.dy input:focus-visible+span{outline:2px solid var(--oi);outline-offset:2px}
@@ -1311,7 +1310,7 @@ DATE_JS = r"""window.slDatePick=function(form,grade){
     return out}
   function times(y){var g=grade(); return SLOTS.filter(function(s){return s[0]===y&&s[2].indexOf(g)>=0})}
   function picked(n){var i=form.querySelector('input[name='+n+']:checked'); return i?i.value:''}
-  function other(ph){var i=form.elements['otherTime']; $('otherIn').hidden=!ph; i.value=''; i.placeholder=ph; i.setAttribute('aria-label',ph)}
+  function other(n,ph){var i=form.elements['otherTime']; $('otherIn').hidden=!n; i.value=''; i.placeholder=ph||''; i.setAttribute('aria-label',n)}
   function draw(){
     var ds=days(), m=ds[0].m, h='<table class="cal"><caption>'+m+'월'+(ds[13].m!==m?' ~ '+ds[13].m+'월':'')+'</caption><thead><tr><th scope="col">'+YO.split('').join('</th><th scope="col">')+'</th></tr></thead><tbody><tr>';
     ds.forEach(function(x,n){var t=(x.d===1&&n?x.m+'/':'')+x.d;
@@ -1319,9 +1318,9 @@ DATE_JS = r"""window.slDatePick=function(form,grade){
     $('dates').innerHTML=h+'</tr></tbody></table>'; form.querySelector('input[value="미정"]').checked=false; $('timeBox').hidden=true; $('timeBox').innerHTML=''; other('')}
   return {draw:draw,
     change:function(t){
-      if(t.name==='time'){other(t.value==='다른 시간'?'원하는 시간 (예: 오후 4시)':''); if(t.value==='다른 시간') form.elements['otherTime'].focus(); return true}
+      if(t.name==='time'){other(t.value==='다른 시간'?'원하는 시간':'','예: 오후 4시'); if(t.value==='다른 시간') form.elements['otherTime'].focus(); return true}
       if(t.name!=='date') return false;
-      var y=t.getAttribute('data-y'), b=$('timeBox'); b.hidden=!y; other(y?'':'예: 다음 달 토요일 (선택)');
+      var y=t.getAttribute('data-y'), b=$('timeBox'); b.hidden=!y; other(y?'':'원하는 때','예: 다음 달 토요일');
       b.innerHTML=y?'<b>'+t.value+'</b><div class="tg">'+times(y).map(function(s){return s[1]}).concat('다른 시간').map(function(v){return '<label class="t"><input type="radio" name="time" value="'+v+'"><span>'+v+'</span></label>'}).join('')+'</div>':'';
       return true},
     read:function(){   /* 화면을 켜 둔 채 날이 지났으면 달력을 새로 그리고 다시 고르게 한다 */
@@ -1345,13 +1344,13 @@ def sample():
       </div>
       <p class="young-note keep" id="youngNote" role="status" hidden>{YOUNG_MSG}</p>
       <label class="fd"><span class="fl">보호자 연락처<em>필수</em></span><input type="tel" name="phone" inputmode="numeric" placeholder="010-0000-0000" maxlength="13" required></label>
-      <div class="fd"><span class="fl">코딩·로봇 경험<em>필수</em></span>{chk('exp', ['처음이에요', '엔트리·스크래치', '로봇코딩', '파이썬·C언어'])}<p class="hint">해 본 것을 모두 골라 주세요.</p></div>
+      <div class="fd"><span class="fl">코딩·로봇 경험<em>필수</em></span>{chk('exp', ['처음이에요', '엔트리·스크래치', '로봇코딩', '파이썬·C언어'])}</div>
       {DATE_FIELD}
       <div class="fd"><span class="fl">소개해 주신 분</span><p class="refok" id="refOk" hidden>✓ 소개 링크로 접속하셨습니다</p><div id="refIn"><input type="text" name="refname" maxlength="40" autocomplete="off" placeholder="예: 홍길동 학생 학부모"></div></div>
-      <label class="fd"><span class="fl">남기실 말씀</span><textarea name="memo" maxlength="500" placeholder="궁금한 점이나 미리 알려 주실 내용을 적어 주세요."></textarea></label>
+      <label class="fd"><span class="fl">남기실 말씀</span><textarea name="memo" maxlength="500"></textarea></label>
       <div class="agree">
-        <ul><li>샘플클래스는 초등·중등 90분, 유치부 60분이며, 참가비는 30,000원입니다. 정규과정에 등록하시면 수강료에서 전액 차감합니다.</li>
-        <li>수업 시간 조율을 위해 남겨 주신 학부모님 연락처로 전화나 문자를 드릴 수 있습니다.</li></ul>
+        <ul><li>참가비는 30,000원이며, 정규과정에 등록하시면 수강료에서 전액 차감합니다.</li>
+        <li>날짜는 전화로 확인한 뒤 확정됩니다.</li></ul>
         <label class="ck"><input type="checkbox" name="confirm"><span>위 내용을 확인했습니다 <em>필수</em></span></label>
       </div>
       <div class="agree">
@@ -1363,18 +1362,16 @@ def sample():
       </div>
       <div class="hp" aria-hidden="true"><label>웹사이트<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
       <p class="ferr" id="ferr" role="alert"></p>
-      <div class="fsub"><button class="pill big" type="submit" id="fsubmit">신청하기</button><span>날짜는 전화로 확인한 뒤 확정됩니다.</span></div>
+      <div class="fsub"><button class="pill big" type="submit" id="fsubmit">신청하기</button></div>
     </form>
     <div class="done" id="applyDone" hidden><span class="dk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg></span>{DONE_TEXT}{go('첫 페이지로', '#home')}</div>'''
     aside = '''<aside class="aside"><h3>샘플클래스 안내</h3>
-      <dl class="ad"><dt>대상</dt><dd>7세(예비초1) ~ 중학생<small>코딩 경험이 없어도 됩니다</small></dd><dt>시간</dt><dd>90분<small>유치부는 60분</small></dd>
-      <dt>참가비</dt><dd>30,000원<small>정규과정 등록 시 수강료에서 전액 차감</small></dd></dl>
-      <dl class="ad hrs"><dt>화~금</dt><dd>13:00 ~ 20:30</dd><dt>토</dt><dd>10:00 ~ 17:00</dd><dt>일·월</dt><dd>샘플클래스 없음</dd></dl>
+      <dl class="ad"><dt>대상</dt><dd>7세 ~ 중학생</dd><dt>시간</dt><dd>90분<small>유치부는 60분</small></dd></dl>
       <a class="pill ghost" href="tel:024441854">전화 02-444-1854</a></aside>'''
     return f'''
 <div class="view" data-view="sample" data-title="샘플클래스 신청 · 스타랩코딩학원 광진점">
 <section class="phero"><div class="cols">
-  {phero('샘플클래스', '처음이라면<br>샘플클래스로 먼저&nbsp;경험해&nbsp;보세요')}
+  {phero('', '처음이라면<br>샘플클래스로 먼저&nbsp;경험해&nbsp;보세요')}
 </div></section>
 <section style="padding-top:0"><div class="cols"><div class="apply appear"><div class="formcard">{form}</div>{aside}</div></div></section>
 <section id="faq" style="padding-top:40px;scroll-margin-top:56px"><div class="cols">

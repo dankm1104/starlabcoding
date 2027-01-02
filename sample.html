@@ -562,7 +562,7 @@ input,select,textarea,button{font:inherit;color:inherit}
 .tg{display:flex;flex-wrap:wrap;gap:8px}
 .t[hidden],.slotbox[hidden]{display:none}
 .slotbox{display:flex;flex-direction:column;gap:10px}
-.otherin[hidden],.timebox[hidden]{display:none}.timebox{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}.timebox b{display:block;font-size:15px;font-weight:600;margin:0 0 10px}
+.fd[hidden],.otherin[hidden],.timebox[hidden]{display:none}.timebox{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}.timebox b{display:block;font-size:15px;font-weight:600;margin:0 0 10px}
 .cal{width:100%;table-layout:fixed;border-collapse:collapse}.cal caption{text-align:left;font-size:17px;font-weight:600;padding:0 0 8px}.cal th{font-size:13px;font-weight:500;color:var(--g5);padding:4px 0}.cal td{padding:2px;text-align:center}
 .dy{display:block;position:relative;cursor:pointer}.dy input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.dy input+span,.dy.no{display:flex;flex-direction:column;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:16px;font-variant-numeric:tabular-nums}
 .dy input+span{background:#fff;border:1px solid var(--line);font-weight:600}.dy.no{color:#b9b6b1;cursor:default}.dy.td{color:var(--g5)}.dy.td i{font-style:normal;font-size:11px;line-height:1.1}.dy input:checked+span{background:var(--o);border-color:var(--o)}.dy input:focus-visible+span{outline:2px solid var(--oi);outline-offset:2px}
@@ -599,7 +599,6 @@ input,select,textarea,button{font:inherit;color:inherit}
 .aside h3{font-size:20px;font-weight:600}
 .ad{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 18px;width:100%}
 .ad dt{color:var(--g5)}.ad dd{margin:0;font-weight:500}.ad dd small{display:block;font-weight:400;color:var(--g5);font-size:13px}
-.ad.hrs{padding-top:18px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 .aside p{color:var(--g5);font-size:14px}
 
 /* 수업 방식: 사진 + 다섯 단계 나란히 */
@@ -767,18 +766,18 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
 
 <div class="view" data-view="sample" data-title="샘플클래스 신청 · 스타랩코딩학원 광진점">
 <section class="phero"><div class="cols">
-  <div class="head"><p class="eye">샘플클래스</p><h1 class="h1"><span class="w" style="--k:0">처음이라면</span> <br> <span class="w" style="--k:1">샘플클래스로</span> <span class="w" style="--k:2">먼저&nbsp;경험해&nbsp;보세요</span></h1></div>
+  <div class="head"><h1 class="h1"><span class="w" style="--k:0">처음이라면</span> <br> <span class="w" style="--k:1">샘플클래스로</span> <span class="w" style="--k:2">먼저&nbsp;경험해&nbsp;보세요</span></h1></div>
 </div></section>
 <section style="padding-top:0"><div class="cols"><div class="apply appear"><div class="formcard"><script>window.slBirth=function(now){
   var t=new Date((now||Date.now())+324e5),y=t.getUTCFullYear(),early=t.getUTCMonth()<2,sy=early?y-1:y,out=[];
   function g(n){return n<8?'7세':n<14?'초'+(n-7):n<17?'중'+(n-13):'고'+(n-16)}
-  for(var b=y-6;sy-b+1<=16;b--){var a=y-b+1,v=a<8?'7세':(early?'예비':'')+g(a);out.push({b:b,v:v,l:a<8&&!early?'7세·예비초1':v,g:g(sy-b+1)})}
+  for(var b=y-6;sy-b+1<=16;b--){var a=y-b+1,v=a<8?'7세':(early?'예비':'')+g(a);out.push({b:b,v:v,g:g(sy-b+1)})}
   return out};
 window.slBirthFill=function(sel){
   var L=slBirth();
   function add(v,t,o){var e=document.createElement('option');e.value=v;e.textContent=t;if(o){e.setAttribute('data-g',o.g);e.setAttribute('data-v',o.v)}sel.appendChild(e)}
-  add('young',(L[0].b+1)+'년생 이후 (6세 이하)');
-  L.forEach(function(o){add(o.b,o.b+'년생 ('+o.l+')',o)})};
+  add('young',(L[0].b+1)+'년생 이후');
+  L.forEach(function(o){add(o.b,o.b+'년생',o)})};
 window.slDatePick=function(form,grade){
   var YO='일월화수목금토', SLOTS=[["화","오후 2:00",["초1","초2","초3"]],["화","오후 4:00",["7세","초1","초2","초3","초4","초5","초6","중1","중2","중3"]],["화","오후 5:30",["초5","초6","중1","중2","중3"]],["화","오후 7:00",["7세","초1","초2","초3","초4","초5","초6","중1","중2","중3"]],["수","오후 2:00",["7세","초1","초2","초3","초4","초5","초6","중1","중2","중3"]],["수","오후 3:30",["7세","초1","초2","초3","초4","초5","초6","중1","중2","중3"]],["수","오후 5:00",["초1","초2","초3","중1","중2","중3"]],["수","오후 6:30",["초1","초2","초3","초5","초6","중1","중2","중3"]],["목","오후 2:00",["초1","초2","초3"]],["목","오후 4:00",["초3","초4","초5","초6"]],["목","오후 4:30",["7세"]],["목","오후 5:30",["초1","초2","초3","초4"]],["목","오후 7:00",["초6","중1","중2","중3"]],["금","오후 2:00",["7세","초1","초2","초3","초4","초5","초6","중1","중2","중3"]],["금","오후 3:30",["초3","초4","초5","초6"]],["금","오후 6:00",["초6","중1","중2","중3"]],["토","오전 10:00",["초2","초3"]],["토","오전 11:30",["초1","초2","초3","초4","초5","초6","중1","중2","중3"]],["토","오후 1:00",["초1","초2","초3","초4","초5","초6","중1","중2","중3"]],["토","오후 2:30",["초6","중1","중2","중3"]]], CLOSED=["2027-01-29","2027-01-30","2027-01-31","2027-02-05","2027-02-06","2027-02-07","2027-02-08","2027-02-09","2027-02-10","2027-02-11"];
   function $(i){return document.getElementById(i)}
@@ -789,7 +788,7 @@ window.slDatePick=function(form,grade){
     return out}
   function times(y){var g=grade(); return SLOTS.filter(function(s){return s[0]===y&&s[2].indexOf(g)>=0})}
   function picked(n){var i=form.querySelector('input[name='+n+']:checked'); return i?i.value:''}
-  function other(ph){var i=form.elements['otherTime']; $('otherIn').hidden=!ph; i.value=''; i.placeholder=ph; i.setAttribute('aria-label',ph)}
+  function other(n,ph){var i=form.elements['otherTime']; $('otherIn').hidden=!n; i.value=''; i.placeholder=ph||''; i.setAttribute('aria-label',n)}
   function draw(){
     var ds=days(), m=ds[0].m, h='<table class="cal"><caption>'+m+'월'+(ds[13].m!==m?' ~ '+ds[13].m+'월':'')+'</caption><thead><tr><th scope="col">'+YO.split('').join('</th><th scope="col">')+'</th></tr></thead><tbody><tr>';
     ds.forEach(function(x,n){var t=(x.d===1&&n?x.m+'/':'')+x.d;
@@ -797,9 +796,9 @@ window.slDatePick=function(form,grade){
     $('dates').innerHTML=h+'</tr></tbody></table>'; form.querySelector('input[value="미정"]').checked=false; $('timeBox').hidden=true; $('timeBox').innerHTML=''; other('')}
   return {draw:draw,
     change:function(t){
-      if(t.name==='time'){other(t.value==='다른 시간'?'원하는 시간 (예: 오후 4시)':''); if(t.value==='다른 시간') form.elements['otherTime'].focus(); return true}
+      if(t.name==='time'){other(t.value==='다른 시간'?'원하는 시간':'','예: 오후 4시'); if(t.value==='다른 시간') form.elements['otherTime'].focus(); return true}
       if(t.name!=='date') return false;
-      var y=t.getAttribute('data-y'), b=$('timeBox'); b.hidden=!y; other(y?'':'예: 다음 달 토요일 (선택)');
+      var y=t.getAttribute('data-y'), b=$('timeBox'); b.hidden=!y; other(y?'':'원하는 때','예: 다음 달 토요일');
       b.innerHTML=y?'<b>'+t.value+'</b><div class="tg">'+times(y).map(function(s){return s[1]}).concat('다른 시간').map(function(v){return '<label class="t"><input type="radio" name="time" value="'+v+'"><span>'+v+'</span></label>'}).join('')+'</div>':'';
       return true},
     read:function(){   /* 화면을 켜 둔 채 날이 지났으면 달력을 새로 그리고 다시 고르게 한다 */
@@ -816,13 +815,13 @@ window.slDatePick=function(form,grade){
       </div>
       <p class="young-note keep" id="youngNote" role="status" hidden>수업편성 및 체험수업은 <span style="white-space:nowrap">7세(예비초1)부터</span> 가능합니다.</p>
       <label class="fd"><span class="fl">보호자 연락처<em>필수</em></span><input type="tel" name="phone" inputmode="numeric" placeholder="010-0000-0000" maxlength="13" required></label>
-      <div class="fd"><span class="fl">코딩·로봇 경험<em>필수</em></span><div class="tg"><label class="t"><input type="checkbox" name="exp" value="처음이에요"><span>처음이에요</span></label><label class="t"><input type="checkbox" name="exp" value="엔트리·스크래치"><span>엔트리·스크래치</span></label><label class="t"><input type="checkbox" name="exp" value="로봇코딩"><span>로봇코딩</span></label><label class="t"><input type="checkbox" name="exp" value="파이썬·C언어"><span>파이썬·C언어</span></label></div><p class="hint">해 본 것을 모두 골라 주세요.</p></div>
-      <div class="fd"><span class="fl">체험 희망 날짜<em>필수</em></span><p class="hint" id="slotNeed">태어난 해를 고르면 가능한 날짜가 나옵니다.</p><div class="slotbox" id="slotBox" role="group" aria-label="체험 희망 날짜" hidden><div id="dates"></div><div class="tg"><label class="t"><input type="radio" name="date" value="미정"><span>날짜 미정</span></label></div><div class="timebox" id="timeBox" hidden></div><div class="otherin" id="otherIn" hidden><input type="text" name="otherTime" maxlength="40" autocomplete="off"></div></div></div>
+      <div class="fd"><span class="fl">코딩·로봇 경험<em>필수</em></span><div class="tg"><label class="t"><input type="checkbox" name="exp" value="처음이에요"><span>처음이에요</span></label><label class="t"><input type="checkbox" name="exp" value="엔트리·스크래치"><span>엔트리·스크래치</span></label><label class="t"><input type="checkbox" name="exp" value="로봇코딩"><span>로봇코딩</span></label><label class="t"><input type="checkbox" name="exp" value="파이썬·C언어"><span>파이썬·C언어</span></label></div></div>
+      <div class="fd" id="dateFd" hidden><span class="fl">체험 희망 날짜<em>필수</em></span><div class="slotbox" id="slotBox" role="group" aria-label="체험 희망 날짜"><div id="dates"></div><div class="tg"><label class="t"><input type="radio" name="date" value="미정"><span>날짜 미정</span></label></div><div class="timebox" id="timeBox" hidden></div><div class="otherin" id="otherIn" hidden><input type="text" name="otherTime" maxlength="40" autocomplete="off"></div></div></div>
       <div class="fd"><span class="fl">소개해 주신 분</span><p class="refok" id="refOk" hidden>✓ 소개 링크로 접속하셨습니다</p><div id="refIn"><input type="text" name="refname" maxlength="40" autocomplete="off" placeholder="예: 홍길동 학생 학부모"></div></div>
-      <label class="fd"><span class="fl">남기실 말씀</span><textarea name="memo" maxlength="500" placeholder="궁금한 점이나 미리 알려 주실 내용을 적어 주세요."></textarea></label>
+      <label class="fd"><span class="fl">남기실 말씀</span><textarea name="memo" maxlength="500"></textarea></label>
       <div class="agree">
-        <ul><li>샘플클래스는 초등·중등 90분, 유치부 60분이며, 참가비는 30,000원입니다. 정규과정에 등록하시면 수강료에서 전액 차감합니다.</li>
-        <li>수업 시간 조율을 위해 남겨 주신 학부모님 연락처로 전화나 문자를 드릴 수 있습니다.</li></ul>
+        <ul><li>참가비는 30,000원이며, 정규과정에 등록하시면 수강료에서 전액 차감합니다.</li>
+        <li>날짜는 전화로 확인한 뒤 확정됩니다.</li></ul>
         <label class="ck"><input type="checkbox" name="confirm"><span>위 내용을 확인했습니다 <em>필수</em></span></label>
       </div>
       <div class="agree">
@@ -834,12 +833,10 @@ window.slDatePick=function(form,grade){
       </div>
       <div class="hp" aria-hidden="true"><label>웹사이트<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
       <p class="ferr" id="ferr" role="alert"></p>
-      <div class="fsub"><button class="pill big" type="submit" id="fsubmit">신청하기</button><span>날짜는 전화로 확인한 뒤 확정됩니다.</span></div>
+      <div class="fsub"><button class="pill big" type="submit" id="fsubmit">신청하기</button></div>
     </form>
     <div class="done" id="applyDone" hidden><span class="dk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg></span><h3>신청해 주셔서 감사합니다</h3><p class="pick"><small>희망 날짜</small><span id="donePick"></span></p><p>일정 확인을 위해<br>학원(<b>02-444-1854</b>)에서 전화드리겠습니다.</p><a class="pill ghost" href="./">첫 페이지로<span class="ar" aria-hidden="true">→</span></a></div></div><aside class="aside"><h3>샘플클래스 안내</h3>
-      <dl class="ad"><dt>대상</dt><dd>7세(예비초1) ~ 중학생<small>코딩 경험이 없어도 됩니다</small></dd><dt>시간</dt><dd>90분<small>유치부는 60분</small></dd>
-      <dt>참가비</dt><dd>30,000원<small>정규과정 등록 시 수강료에서 전액 차감</small></dd></dl>
-      <dl class="ad hrs"><dt>화~금</dt><dd>13:00 ~ 20:30</dd><dt>토</dt><dd>10:00 ~ 17:00</dd><dt>일·월</dt><dd>샘플클래스 없음</dd></dl>
+      <dl class="ad"><dt>대상</dt><dd>7세 ~ 중학생</dd><dt>시간</dt><dd>90분<small>유치부는 60분</small></dd></dl>
       <a class="pill ghost" href="tel:024441854">전화 02-444-1854</a></aside></div></div></section>
 <section id="faq" style="padding-top:40px;scroll-margin-top:56px"><div class="cols">
   <div class="head appear"><h2 class="h2">자주 묻는 질문</h2></div>
@@ -990,7 +987,7 @@ window.slDatePick=function(form,grade){
     function fitGrade(){
       var g = bornAs('data-g'), young = birth.value === 'young';
       form.classList.toggle('young', young); document.getElementById('youngNote').hidden = !young;   /* 7세보다 어리면 안내만 남긴다 (원장, 2026-12-31) */
-      document.getElementById('slotBox').hidden = !g; document.getElementById('slotNeed').hidden = !!g;
+      document.getElementById('dateFd').hidden = !g;
       dates.draw();
     }
     var dates = slDatePick(form, function(){ return bornAs('data-g'); });
@@ -1011,7 +1008,7 @@ window.slDatePick=function(form,grade){
                 memo: f['memo'].value.trim(), ref: window.SL_REF || '', refname: window.SL_REF ? '' : f['refname'].value.trim(), website: f['website'].value, confirm: f['confirm'].checked, agree: f['agree'].checked, page: location.pathname + '#sample', src: window.SL_SRC || {} };
       if (!d.name) miss.push('학생 이름'); if (!d.birth) miss.push('태어난 해');
       if (!/^01\d-?\d{3,4}-?\d{4}$/.test(d.phone)) miss.push('보호자 연락처');
-      if (!d.exp) miss.push('코딩·로봇 경험'); if (when.miss) miss.push(when.miss);
+      if (!d.exp) miss.push('코딩·로봇 경험'); if (d.birth && when.miss) miss.push(when.miss);
       if (!d.confirm) miss.push('안내 확인'); if (!d.agree) miss.push('개인정보 동의');
       if (miss.length) { err.textContent = '아래 항목을 확인해 주세요: ' + miss.join(', '); moShake(err); return; }
       err.textContent = ''; moBusy(btn, true); btn.disabled = true; btn.textContent = '보내는 중…';
