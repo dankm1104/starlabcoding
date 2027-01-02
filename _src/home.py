@@ -679,7 +679,7 @@ input,select,textarea,button{font:inherit;color:inherit}
 .prose table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.6}
 .prose th,.prose td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
 .prose th{color:var(--g5);font-weight:600}
-.source{margin:40px 0 0;padding-top:20px;border-top:1px solid var(--line);color:var(--g5);font-size:14px}.source a{color:var(--oi)}
+.source{margin:40px 0 0;padding-top:20px;border-top:1px solid var(--line);color:var(--g5);font-size:14px}.source a{color:var(--oi)}.source .src-nx{display:block;margin-bottom:16px}
 .more-posts{padding-block:24px 96px}
 .more-posts .lbl2{font-size:24px;font-weight:600;letter-spacing:-.03em;margin:0 auto 20px;max-width:1000px}
 @media (max-width:700px){.post{padding-block:48px 24px}.post-h{font-size:28px}.prose,.answer p{font-size:16px}.prose h2{font-size:20px}.answer{padding:20px 22px}}
@@ -1120,6 +1120,9 @@ def home():
 {band()}
 </div>'''
 
+# 과정 칸에서 과정별 쪽(pages.py)으로 가는 링크. 심화탐구(5)는 따로 낸 쪽이 없다
+COURSE_PAGE = {0: [('자세히', 'robot-coding.html')], 1: [('자세히', 'robot-coding.html'), ('COS 자격증', 'cos.html')], 2: [('자세히', 'robot-coding.html')],
+               3: [('자세히', 'python.html')], 4: [('자세히', 'c-embedded.html')]}
 def course_row(k, flip, label):
     name, who, desc, items = COURSES[k]
     rng = '' if who == label else f'<span class="range">{who}</span>'   # 단계 제목(유치부)과 같은 말이면 딱지를 안 붙인다
@@ -1137,7 +1140,7 @@ def course_row(k, flip, label):
     lis = ''.join(f'<li><b>{t}</b>' + (f'<span>{d}</span>' if d else '') + '</li>' for t, d in items)
     return (f'<article class="course{" flip" if flip else ""}" id="c-{SLUG[k]}">'
             f'<div class="ct appear">{rng}<h3>{name}</h3><p class="desc">{desc}</p><ul>{lis}</ul>'
-            f'<div class="acts">{SAMPLE}</div></div><div class="cm appear">{media}</div></article>')
+            f'<div class="acts">{SAMPLE}{"".join(go(t, h) for t, h in COURSE_PAGE.get(k, []))}</div></div><div class="cm appear">{media}</div></article>')
 
 def curriculum():
     five = ''.join(f'<div class="f{k+1}" style="background:var(--s{k+1})"><i>{e}</i><b>{a}</b><span>{d}</span></div>' for k, (a, e, d) in enumerate(FIVE))
@@ -1235,7 +1238,7 @@ def record():
   </ul>
 </div></section>
 <section class="sand" style="padding-bottom:80px"><div class="cols">
-  {head('', '주요 수상 이력', '', btns(SAMPLE))}
+  {head('', '주요 수상 이력', '', btns(SAMPLE, go('대회별로 보기', 'awards.html')))}
   <div class="aw appear">{cards}</div>
   <p class="aw-sum appear"><b>2021~2026 6개년 연속 세계대회 진출</b></p>
 </div></section>
@@ -1351,7 +1354,7 @@ def sample():
 {FAQ}
 </div></section>
 <section id="visit" style="padding-top:40px;scroll-margin-top:56px"><div class="cols">
-  {head('', '오시는 길')}
+  {head('', '오시는 길', '', btns(go('교통과 주차', 'visit.html')))}
   <div class="visit appear">
 {INFO}
     <div class="mapbox"><iframe title="스타랩코딩학원 광진점 위치 지도" src="https://maps.google.com/maps?q=%EC%8A%A4%ED%83%80%EB%9E%A9%EC%BD%94%EB%94%A9%ED%95%99%EC%9B%90%20%EA%B4%91%EC%A7%84%EC%A0%90&amp;z=17&amp;hl=ko&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
@@ -1440,9 +1443,27 @@ def posts_list(items, href, asset):
                     f'<b>{p["title"]}</b><span class="sum">{p["summary"]}</span></span>{th}</a></li>')
     return '<ul class="posts">\n      ' + '\n      '.join(rows) + '\n    </ul>'
 
+# 글 끝에서 이어 볼 과정별 쪽(pages.py). 글을 새로 쓰면 여기에도 한 줄 더한다. 맞는 쪽이 없는 글은 비워 둔다
+NEXT_NAME = {'robot-coding': '로봇코딩', 'python': '파이썬', 'c-embedded': 'C언어 · 임베디드', 'cos': 'COS 자격증', 'awards': '대회별 실적'}
+NEXT = {
+    'fll-2022': ('robot-coding', 'awards'), 'robocup-2023': ('robot-coding', 'awards'), 'wro-2023': ('robot-coding', 'awards'),
+    'robotex-2024': ('robot-coding', 'awards'), 'robotex-2025': ('robot-coding', 'awards'), 'robotex-2026': ('robot-coding', 'awards'),
+    'robotex-2026-prep': ('robot-coding', 'awards'), 'robocup-korea-2027': ('robot-coding', 'awards'),
+    'robotics-challenge-award-2026': ('awards',), 'contests-list': ('awards',), 'contests-summer': ('awards',),
+    'embedded-sw-2023': ('c-embedded', 'awards'), 'embedded-sw-2024': ('c-embedded', 'awards'),
+    'koi-gold': ('awards', 'c-embedded'), 'it-contest-python': ('python', 'awards'),
+    'cos-2023': ('cos',), 'cos-2025': ('cos',),
+    'robot-sumo-class': ('robot-coding',), 'age7-relay': ('robot-coding',), 'age7-joint': ('robot-coding',), 'age7-hand': ('robot-coding',),
+    'safe-box': ('robot-coding',), 'taxi': ('robot-coding',), 'robot-arm': ('robot-coding',), 'cable-car': ('robot-coding',),
+    'parcel-sorting': ('robot-coding',), 'drawing-robot': ('robot-coding',), 'nanobot': ('robot-coding',),
+    'coding-age-7-to-grade2': ('robot-coding',), 'grade3-robot-coding': ('robot-coding',), 'after-school-robot-next': ('robot-coding',),
+    'coding-start-grade': ('robot-coding', 'python'), 'python-after-block-coding': ('python',), 'middle-school-c': ('c-embedded',),
+}
 def article_page(HEAD, ENDPOINT, p, others):
     """학원 소식 글 한 편 (posts/<slug>.html)"""
     cat = '' if p['category'] in ('스타랩 이야기', '학원 소식') else f' · {p["category"]}'
+    nxt = ' · '.join(f'<a href="../{k}.html">{NEXT_NAME[k]}</a>' for k in NEXT.get(p['slug'], ()))
+    nxt = f'<span class="src-nx">이어서 보기: {nxt}</span>' if nxt else ''
     main = f'''<article class="post"><div class="cols">
   <p class="crumb"><a href="./">학원 소식</a>{cat}</p>
   <h1 class="post-h">{p["title"]}</h1>
@@ -1451,7 +1472,7 @@ def article_page(HEAD, ENDPOINT, p, others):
   <div class="prose">
 {p["content"]}
   </div>
-  <p class="source">사진과 함께 보는 원문: <a href="{p["source"]}">스타랩 광진 블로그</a></p>
+  <p class="source">{nxt}사진과 함께 보는 원문: <a href="{p["source"]}">스타랩 광진 블로그</a></p>
 </div></article>
 <section class="more-posts"><div class="cols"><h2 class="lbl2">다른 글</h2>{posts_list(others, "", "../")}</div></section>
 {band()}'''

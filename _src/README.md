@@ -10,10 +10,13 @@
    - 학원 소식 칸은 최신 글 3편. `img/d/post-<slug>.jpg`가 있으면 글 옆에 대표 이미지가 붙는다 (블로그 대표 이미지, 버튼 배너뿐인 글은 본문 사진)
    - 신청서는 첫 페이지 `#sample`에서도 받는다 (sample.html과 같은 Apps Script 주소로 같은 항목을 보낸다)
    - 글 페이지(posts/), 학원 소식 목록, sample.html, 404도 같은 디자인이다(2026-10-03). home.py의 `article_page`·`list_page`·`sample_page`·`notfound_page`가 만들고, 첫 페이지에 없는 칸으로 가는 링크는 `relink()`가 첫 페이지 주소로 바꾼다. `sample_form.html`과 `body.html`의 스타일·머리글·바닥글은 더 이상 페이지에 쓰지 않는다
+   - 과정별 쪽 여섯 장(2027-01-02 원장 "실행해"): `robot-coding.html` · `python.html` · `c-embedded.html` · `cos.html` · `awards.html` · `visit.html`. 원본은 `_src/pages.py`, 사진은 `img/pages/`. 첫 페이지의 과정·실적·오시는 길은 주소가 # 뒤라 네이버가 따로 읽지 못해서 제 주소를 준 것이다. 위 메뉴에는 넣지 않고 커리큘럼 과정 칸의 '자세히'(home.py `COURSE_PAGE`), 주요 수상 이력의 '대회별로 보기', 오시는 길의 '교통과 주차', 글 끝의 '이어서 보기'(home.py `NEXT`)로 잇는다. 실적은 home.py의 수상 이력만 고치면 `awards.html`에도 반영된다
 2. 글은 `_src/posts_src/`에 파일 하나씩 둔다. 맨 위 `slug: / title: / date: / category: / summary: / source: / answer:` 다음 줄에 `---`, 그 아래 본문 HTML.
    - 블로그 글을 그대로 복사하지 않는다. 네이버 유사문서로 블로그가 빠질 수 있으니 다시 쓴 정리본만 올린다.
    - 블로그 글 하나 = 사이트 글 하나. 여러 글을 합치지 않는다 (source 원문 링크가 하나씩 맞아야 한다).
    - 원문에 없는 내용은 넣지 않는다. 학생 이름·학교는 모두 뺀다.
+   - 이미 올린 글을 고치면 `date:` 밑에 `updated: 날짜`를 적는다. 사이트맵과 검색용 고친 날짜에 쓰인다.
+   - 새 글은 home.py `NEXT`에 이어 볼 과정별 쪽을 한 줄 더한다.
    - category는 `학부모 질문`, `수업 엿보기`, `대회·자격증` 중 하나.
    - 개강·특강·설명회·교습비 공지, 옛 커리큘럼 안내, 영상만 있는 글, NYPC 글은 옮기지 않는다 (2026-10-01 기준 70편 중 35편 옮김).
 3. 사진은 맨 위 `img/`에 넣는다.

@@ -263,7 +263,7 @@ def article_ld(p):
          "description": p["summary"], "datePublished": p["date"], "inLanguage": "ko",
          "author": {"@type": "Organization", "name": "스타랩코딩학원 광진점"},
          "publisher": {"@type": "Organization", "name": "스타랩코딩학원 광진점"},
-         "dateModified": p["date"],
+         "dateModified": p.get("updated", p["date"]),
          "isBasedOn": p["source"], "articleSection": p["category"]}
     if DOMAIN:
         o["mainEntityOfPage"] = f"{DOMAIN}/posts/{p['slug']}.html"
@@ -316,6 +316,13 @@ for p in posts:
 write(f"{OUT}/posts/index.html", homepage.list_page(head_of("학원 소식 | 광진구 스타랩코딩학원",
       "광진구 구의동 스타랩코딩학원 광진점 학원 소식. 학부모가 자주 묻는 질문과 수업 이야기, 로봇대회·정보올림피아드·자격증 소식을 정리합니다.", "posts/", ""),
       FORM_ENDPOINT, posts))
+
+# 과정별 쪽 여섯 장 (pages.py): 네이버는 # 뒤를 읽지 않으므로 과정·실적·오시는 길에 제 주소를 준다
+import pages
+assert set(homepage.NEXT) <= {p["slug"] for p in posts}, set(homepage.NEXT) - {p["slug"] for p in posts}
+for path, title, desc, body, cur, crumb, qa in pages.PAGES:
+    assert len(desc) <= 80, (path, len(desc))  # 네이버 서치어드바이저 기준
+    write(f"{OUT}/{path}", pages.doc(head_of(title, desc, path, "\n".join(ld(o) for o in pages.head_ld(path, crumb, qa))), FORM_ENDPOINT, body, cur))
 
 # 샘플클래스 구조화 데이터 (2026-11-18 원장 "해봐라"): 화면에 이미 보이는 기준(90분·60분, 참가비 30,000원)을 기계가 읽게 적는다.
 # 이름·설명·가격은 ChatGPT 비즈니스 프로필에 올린 상품(item_id STARLAB-SAMPLE)과 같게 둔다. 한쪽을 고치면 다른 쪽도 고친다
@@ -371,7 +378,7 @@ bots = ["Googlebot", "Google-Extended", "Yeti", "GPTBot", "OAI-SearchBot", "Chat
 robots = "".join(f"User-agent: {b}\nAllow: /\n\n" for b in bots) + "User-agent: *\nAllow: /\n"
 if DOMAIN:
     robots += f"\nSitemap: {DOMAIN}/sitemap.xml\n"
-    urls = [("", date.today().isoformat()), ("sample.html", date.today().isoformat()), ("en.html", date.today().isoformat()), ("posts/", posts[0]["date"])] + [(f"posts/{p['slug']}.html", p["date"]) for p in posts]
+    urls = [("", date.today().isoformat()), ("sample.html", date.today().isoformat()), ("en.html", date.today().isoformat()), ("posts/", posts[0]["date"])] + [(p[0], date.today().isoformat()) for p in pages.PAGES] + [(f"posts/{p['slug']}.html", p.get("updated", p["date"])) for p in posts]
     write(f"{OUT}/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + "".join(f"  <url><loc>{DOMAIN}/{u}</loc><lastmod>{m}</lastmod></url>\n" for u, m in urls) + "</urlset>\n")
 write(f"{OUT}/robots.txt", robots)
