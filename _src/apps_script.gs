@@ -10,11 +10,12 @@ const REF_BOOK_ID = '1I1aI4I5FTgV6jH2TurtAYZt45jmIZKr-POmOguZE4t4';   // 스타�
 // 명단Metadata 열: 번호 | 학생이름 | 학생 나이(해당년도 기준, 세는 나이) | 전화 번호 | 날짜(9월 30일) | 접근 경로 | 특이사항
 // 유입(2026-11-19 원장): 사이트가 방문 경로(p.src)를 같이 보내면 특이사항 끝에 '유입: …', 메일에 '유입 경로: …'로 적는다. 신청자가 적는 칸은 없다
 // 태어난 해(2026-12-31 원장): 신청서가 p.birth(4자리)를 보내면 나이를 '올해 - 태어난 해 + 1'로 셈하고 특이사항·메일에 'OOOO년생'을 적는다. 7세보다 어리면 적지 않고 error 'young'. birth가 없는 옛 화면은 전처럼 학년으로 셈한다
+// 체험 희망 날짜(2027-01-02 원장): 신청서가 p.wish('1월 9일(토) 오전 11:30'·'날짜 미정')를 보내면 특이사항·메일에 '희망 날짜'로 적는다. 전화로 확인한 뒤 확정하므로 예약 칸에는 적지 않는다. wish가 없는 옛 화면은 전처럼 요일·시간으로 적는다
 // 막는 장치(2026-12-22): 이름·학년은 수식으로 돌지 않게 글자로만 적는다. 신청이 몰리면(한 시간 HOUR_MAX·하루 DAY_MAX 초과) 상담인명부 대신
 //   원장 드라이브의 '스타랩 밀린 신청' 시트에 적고, 메일은 한 통으로 묶는다. 시트에 적혔으면 메일이 실패해도 신청한 분께는 '접수됨'으로 답한다
 // 고칠 때: 코드 전체 교체 → 저장 → setup 한 번 실행(권한 확인) → 배포 관리 → 연필 → 버전 '새 버전' → 배포 (주소 유지). 웹앱 주소를 열어 VER 확인
 
-const VER = '2026-12-31';
+const VER = '2027-01-02';
 const HOUR_MAX = 15, DAY_MAX = 40;        // 상담인명부에 바로 적는 신청 수 (보통 하루 0~3건)
 const SPILL_MAX = 2000;                   // 하루에 따로 적는 신청 수. 이것도 넘으면 화면에 전화번호 안내가 뜬다
 const SPILL_NAME = '스타랩 밀린 신청';
@@ -40,7 +41,7 @@ function doPost(e) {
 function sample(p) {
   const v = {
     name: cell(p.name, 30), grade: cell(p.grade, 10), phone: clip(p.phone, 13),
-    exp: clip(p.exp, 60), days: clip(p.days, 30), times: clip(p.times, 80), memo: clip(p.memo, 500),
+    exp: clip(p.exp, 60), days: clip(p.days, 30), times: clip(p.times, 80), wish: clip(p.wish, 80), memo: clip(p.memo, 500),
     ref: String(p.ref || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20), refname: clip(p.refname, 40)
   };
   if (!v.name || !v.grade || !/^01\d-?\d{3,4}-?\d{4}$/.test(v.phone) || !p.agree || !p.confirm) {
@@ -55,7 +56,8 @@ function sample(p) {
   const born = birth ? [birth + '년생'] : [];
   v.refwho = who(v.ref);
   const from = source(p.src, now);
-  const note = ['홈페이지 샘플클래스 신청'].concat(born, [v.grade, '경험: ' + v.exp, '가능 요일: ' + v.days, '희망 시간: ' + v.times])
+  const hope = v.wish ? ['희망 날짜: ' + v.wish] : ['가능 요일: ' + v.days, '희망 시간: ' + v.times];
+  const note = ['홈페이지 샘플클래스 신청'].concat(born, [v.grade, '경험: ' + v.exp], hope)
     .concat(v.memo ? ['남기신 말씀: ' + v.memo] : []).concat(intro(v) ? ['소개: ' + intro(v)] : []).concat(from ? ['유입: ' + from] : []).join(', ');
 
   return save(v, now, note, {
@@ -66,16 +68,15 @@ function sample(p) {
       '학생 이름: ' + v.name,
       '학년: ' + v.grade + (birth ? ' (' + birth + '년생)' : ''),
       '보호자 연락처: ' + v.phone,
-      '코딩·로봇 경험: ' + v.exp,
-      '가능한 요일: ' + v.days,
-      '희망 시간대: ' + v.times,
+      '코딩·로봇 경험: ' + v.exp
+    ].concat(hope, [
       '남기신 말씀: ' + (v.memo || '-'),
       '소개해 주신 분: ' + (intro(v) || '-'),
       '유입 경로: ' + (from || '-'),
       '',
       '신청 시각: ' + Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd HH:mm'),
       '스타랩 통합관리 > 명단Metadata 맨 아래에 기록했습니다.'
-    ].join('\n')
+    ]).join('\n')
   });
 }
 
