@@ -548,12 +548,13 @@ input,select,textarea,button{font:inherit;color:inherit}
 .af textarea{height:112px;padding:12px 14px;resize:vertical}
 .af input:focus,.af select:focus,.af textarea:focus{outline:none;border-color:var(--o);box-shadow:0 0 0 3px rgba(247,148,30,.18)}
 .tg{display:flex;flex-wrap:wrap;gap:8px}
-.slots{display:flex;flex-direction:column;gap:10px}
-.srow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.srow[hidden],.t[hidden],.slotbox[hidden]{display:none}
+.t[hidden],.slotbox[hidden]{display:none}
 .slotbox{display:flex;flex-direction:column;gap:10px}
-.other{display:flex;flex-direction:column;gap:8px;margin-top:4px}.other .t{align-self:flex-start}.otherin{display:flex;flex-direction:column;gap:6px}.otherin[hidden]{display:none}
-.sd{font-size:13.5px;font-weight:600;color:var(--g5);min-width:48px}
+.otherin[hidden],.timebox[hidden]{display:none}.timebox{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}.timebox b{display:block;font-size:15px;font-weight:600;margin:0 0 10px}
+.cal{width:100%;table-layout:fixed;border-collapse:collapse}.cal caption{text-align:left;font-size:17px;font-weight:600;padding:0 0 8px}.cal th{font-size:13px;font-weight:500;color:var(--g5);padding:4px 0}.cal td{padding:2px;text-align:center}
+.dy{display:block;position:relative;cursor:pointer}.dy input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.dy input+span,.dy.no{display:flex;flex-direction:column;align-items:center;justify-content:center;height:46px;border-radius:12px;font-size:16px;font-variant-numeric:tabular-nums}
+.dy input+span{background:#fff;border:1px solid var(--line);font-weight:600}.dy.no{color:#b9b6b1;cursor:default}.dy.td{color:var(--g5)}.dy.td i{font-style:normal;font-size:11px;line-height:1.1}.dy input:checked+span{background:var(--o);border-color:var(--o)}.dy input:focus-visible+span{outline:2px solid var(--oi);outline-offset:2px}
+.done .pick{background:var(--sand);border-radius:14px;padding:14px 20px;color:var(--ink);font-size:17px;font-weight:600}.done .pick small{display:block;font-size:13px;font-weight:500;color:var(--g5)}.done p b{color:var(--ink);font-weight:600}
 .t{position:relative;cursor:pointer}
 .t input{position:absolute;opacity:0;pointer-events:none}
 .t span{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:40px;background:var(--sand);font-size:14.5px;font-weight:500;transition:background .2s,box-shadow .2s}
@@ -888,34 +889,18 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
     });
     var birth = form.elements['birth']; slBirthFill(birth);
     function bornAs(k){ var o = birth.options[birth.selectedIndex]; return (o && o.getAttribute(k)) || ''; }
-    function fitGrade(){   /* 학년에 맞는 반이 있는 시간만 보인다. 반 없는 시간(data-g=all)은 모든 학년 (원장, 2026-11-24) */
+    function fitGrade(){
       var g = bornAs('data-g'), young = birth.value === 'young';
       form.classList.toggle('young', young); document.getElementById('youngNote').hidden = !young;   /* 7세보다 어리면 안내만 남긴다 (원장, 2026-12-31) */
       document.getElementById('slotBox').hidden = !g; document.getElementById('slotNeed').hidden = !!g;
-      Array.prototype.forEach.call(form.querySelectorAll('input[name=times]'), function(i){
-        var ok = !!g && (i.getAttribute('data-g') === 'all' || (' ' + i.getAttribute('data-g') + ' ').indexOf(' ' + g + ' ') >= 0);
-        i.parentNode.hidden = !ok; if (!ok) i.checked = false;
-      });
-      Array.prototype.forEach.call(form.querySelectorAll('input[name=days]'), function(i){
-        var any = Array.prototype.some.call(form.querySelectorAll('input[name=times][data-day="' + i.value + '"]'), function(x){ return !x.parentNode.hidden; });
-        i.parentNode.hidden = !any; if (!any) i.checked = false;
-        var row = form.querySelector('.srow[data-day="' + i.value + '"]'); if (row) row.hidden = !i.checked;
-      });
+      dates.draw();
     }
+    var dates = slDatePick(form, function(){ return bornAs('data-g'); });
     fitGrade();
     form.addEventListener('change', function(e){
       var t = e.target;
       if (t.name === 'birth') { fitGrade(); return; }
-      if (t.name === 'other') {   /* 목록에 없는 시간도 받는다 (원장, 2026-11-24 "저기 있는 시간 이외를 원할수도 있잖아") */
-        document.getElementById('otherIn').hidden = !t.checked;
-        if (t.checked) form.elements['otherTime'].focus(); else form.elements['otherTime'].value = '';
-        return;
-      }
-      if (t.name === 'days') {   /* 요일을 고르면 그 요일 수업 시간이 나온다 (원장, 2026-11-24) */
-        var row = form.querySelector('.srow[data-day="' + t.value + '"]'); if (row) row.hidden = !t.checked;
-        if (!t.checked) Array.prototype.forEach.call(form.querySelectorAll('input[name=times][data-day="' + t.value + '"]'), function(i){ i.checked = false; });
-        return;
-      }
+      if (dates.change(t)) return;
       if (t.name !== 'exp' || !t.checked) return;
       Array.prototype.forEach.call(form.querySelectorAll('input[name=exp]'), function(i){ if (i !== t && (t.value === '처음이에요' || i.value === '처음이에요')) i.checked = false; });
     });
@@ -923,15 +908,12 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
       e.preventDefault(); if (birth.value === 'young') return;
       var f = form.elements, err = document.getElementById('ferr'), btn = document.getElementById('fsubmit'), miss = [];
       function picked(n){ return Array.prototype.map.call(form.querySelectorAll('input[name=' + n + ']:checked'), function(i){ return i.value; }).join(', '); }
-      function wish(){ var o = f['other'].checked ? f['otherTime'].value.trim().replace(/[,\s]+/g, ' ') : '', ot = o ? '다른 시간 ' + o : '', a = [slots(), ot].filter(Boolean).join(', ');
-        return (a.length > 80 && ot) ? [ot, slots()].join(', ') : a; }
-      function slots(){ var g = [], by = {}; Array.prototype.forEach.call(form.querySelectorAll('input[name=times]:checked'), function(i){ var k = i.getAttribute('data-day'); if (!by[k]) { by[k] = []; g.push(k); } by[k].push(i.value); }); return g.map(function(k){ return k + ' ' + by[k].join('·'); }).join(', '); }
-      var d = { name: f['name'].value.trim(), birth: birth.value, grade: bornAs('data-v'), phone: f['phone'].value.trim(), exp: picked('exp'), days: picked('days'), times: wish(),
+      var when = dates.read();
+      var d = { name: f['name'].value.trim(), birth: birth.value, grade: bornAs('data-v'), phone: f['phone'].value.trim(), exp: picked('exp'), wish: when.wish,
                 memo: f['memo'].value.trim(), ref: window.SL_REF || '', refname: window.SL_REF ? '' : f['refname'].value.trim(), website: f['website'].value, confirm: f['confirm'].checked, agree: f['agree'].checked, page: location.pathname + '#sample', src: window.SL_SRC || {} };
       if (!d.name) miss.push('학생 이름'); if (!d.birth) miss.push('태어난 해');
       if (!/^01\d-?\d{3,4}-?\d{4}$/.test(d.phone)) miss.push('보호자 연락처');
-      if (!d.exp) miss.push('코딩·로봇 경험'); if (f['other'].checked) { if (!f['otherTime'].value.trim()) miss.push('원하는 다른 시간'); }
-      else { if (!d.days) miss.push('가능한 요일'); if (!d.times) miss.push('희망 시간'); }
+      if (!d.exp) miss.push('코딩·로봇 경험'); if (when.miss) miss.push(when.miss);
       if (!d.confirm) miss.push('안내 확인'); if (!d.agree) miss.push('개인정보 동의');
       if (miss.length) { err.textContent = '아래 항목을 확인해 주세요: ' + miss.join(', '); moShake(err); return; }
       err.textContent = ''; moBusy(btn, true); btn.disabled = true; btn.textContent = '보내는 중…';
@@ -939,7 +921,7 @@ body.vh .top:not(.solid) .menu svg{stroke:#fff}
         .then(function(r){ return r.json(); })
         .then(function(res){
           if (!res || !res.ok) throw new Error(res && res.error);
-          form.hidden = true; document.getElementById('applyDone').hidden = false; moCheck(document.getElementById('applyDone'));
+          form.hidden = true; document.getElementById('donePick').textContent = when.wish; document.getElementById('applyDone').hidden = false; moCheck(document.getElementById('applyDone'));
           if (window.gtag) gtag('event', 'generate_lead', { form_name: 'sample_class' }); if (window.naverLead) naverLead();
           form.reset(); if (window.oaiLead) oaiLead();
         })
